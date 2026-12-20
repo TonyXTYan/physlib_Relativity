@@ -1,0 +1,4 @@
+name = "PhysLib_Relativity"
+defaultTargets = ["PhysLibRelativity"]
+[[lean_lib]]
+name = "PhysLibRelativity"
