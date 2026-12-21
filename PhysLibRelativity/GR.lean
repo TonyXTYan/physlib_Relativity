@@ -5,7 +5,8 @@ GR reference modules.
   light rays in the Schwarzschild exterior, its flat limit, its divergence at the horizon, and
   the static-observer redshift ratio.
 
-Physlib's `PhyslibAlpha.Relativity.General` already defines the Schwarzschild metric and proves
-it is Ricci-flat; this module works with the radial coordinate functions directly and does not
-yet link to that metric.
+* `PhysLibRelativity.GR.SchwarzschildOrbits` : photon sphere, critical impact parameter,
+  circular orbits, exact Kepler law and the ISCO.
+* `PhysLibRelativity.GR.PhyslibSchwarzschild` : the radial equations above derived from Physlib's
+  `schwarzschild M` metric components (PhyslibAlpha, proved Ricci-flat there).
 -/
