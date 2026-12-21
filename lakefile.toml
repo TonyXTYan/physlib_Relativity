@@ -1,4 +1,13 @@
 name = "PhysLib_Relativity"
 defaultTargets = ["PhysLibRelativity"]
+
+# Tony's Physlib fork, pinned to the same commit as physlib_QuantumOptics.
+# Its Mathlib pin (Lean v4.36.0) is what we build against, so
+# `lake exe cache get` fetches prebuilt Mathlib in CI.
+[[require]]
+name = "Physlib"
+git = "https://github.com/TonyXTYan/physlib"
+rev = "9e41c325e7102c87ca15c8f293f622672c34a3e3"
+
 [[lean_lib]]
 name = "PhysLibRelativity"

@@ -1,8 +1,11 @@
 /-!
-GR reference module. No GR theorem is claimed yet.
+GR reference modules.
 
-First target: coordinate travel time for an outgoing radial null ray between
-finite radii 2M < r₁ ≤ r₂ in Schwarzschild coordinates (G = c = 1).
-Keep the derivative, exterior-domain assumptions, and limit M → 0 separate
-from any claim about the floating-point ray tracer.
+* `PhysLibRelativity.GR.SchwarzschildRadialNull` : coordinate travel time of outgoing radial
+  light rays in the Schwarzschild exterior, its flat limit, its divergence at the horizon, and
+  the static-observer redshift ratio.
+
+Physlib's `PhyslibAlpha.Relativity.General` already defines the Schwarzschild metric and proves
+it is Ricci-flat; this module works with the radial coordinate functions directly and does not
+yet link to that metric.
 -/

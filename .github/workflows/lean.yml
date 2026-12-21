@@ -2,11 +2,22 @@ name: Lean
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+# Superseded runs on the same branch or PR are cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Fetches prebuilt Mathlib (`lake exe cache get`) and caches .lake between runs.
       - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+      # Checks every declaration in the library; fails on sorry, native_decide or custom axioms.
+      - name: Check no sorry / extra axioms
+        run: lake env lean scripts/CheckAxioms.lean
