@@ -23,3 +23,5 @@ import PhysLibRelativity.Kits.RayFate
 import PhysLibRelativity.Kits.ArrivalTicks
 import PhysLibRelativity.Kits.Kepler
 import PhysLibRelativity.Kits.Spinors
+import PhysLibRelativity.Kits.Kerr
+import PhysLibRelativity.Kits.Statics
