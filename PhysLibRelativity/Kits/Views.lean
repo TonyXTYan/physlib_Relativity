@@ -151,6 +151,50 @@ theorem newton_stop {f f' : ℝ → ℝ} {m M : ℝ} (hm : 0 < m) (hf : ∀ x, H
   have hd : |f' t - g| ≤ M := abs_le.mpr ⟨by linarith [h2 t], by linarith [h2 t]⟩
   exact mul_le_mul hd hg1 hm.le (hm.le.trans (hg1.trans hg2))
 
+/-- **`Worldline::{recv, send}`**: `f` rises along the whole worldline, so the segment that holds the root is the last
+one that starts at or before it, and the binary search over the starts finds that one. -/
+theorem segment_search {f : ℝ → ℝ} (hf : StrictMono f) {r : ℝ} (h0 : f r = 0) {t₀ : ℕ → ℝ} (i : ℕ) :
+    (f (t₀ i) ≤ 0 ∧ 0 < f (t₀ (i + 1))) ↔ t₀ i ≤ r ∧ r < t₀ (i + 1) := by
+  rw [← h0, hf.le_iff_le, hf.lt_iff_lt]
+
+/-- **`Trip::light_cone_tau`'s bracket**: off the line of flight the light takes longer than along it, by at most
+`across`, so the answer lies between the two answers on the line. -/
+theorem off_axis (d : ℝ) {w : ℝ} (hw : 0 ≤ w) : |d| ≤ √(d ^ 2 + w ^ 2) ∧ √(d ^ 2 + w ^ 2) ≤ |d| + w := by
+  constructor
+  · rw [← sqrt_sq_eq_abs]; exact sqrt_le_sqrt (by nlinarith)
+  · refine sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+    nlinarith [sq_abs d, mul_nonneg (abs_nonneg d) hw]
+
+/-- **`reach`'s equation has one root**: under thrust `a` at heading `χ` the rapidity `asinh |u|` falls no faster than
+`a`, so `t₁ + φ₁(t₁)/a` never falls. Here `|u|² = u_a² + u_s²`, `γ² = 1 + |u|²`, and the rate of `|u|²/2` is `aγA`
+with `A² ≤ |u|²`; dividing by `|u|γ` gives `|φ₁'| ≤ a`. -/
+theorem reach_rate (φ s χ : ℝ) :
+    let ua := cosh φ * sinh s * cos χ + sinh φ * cosh s
+    let us := sinh s * sin χ
+    let γ := cosh φ * cosh s + sinh φ * sinh s * cos χ
+    let A := cosh φ * sinh s + sinh φ * cosh s * cos χ
+    γ ^ 2 = 1 + (ua ^ 2 + us ^ 2) ∧
+      ua * (cosh φ * cosh s * cos χ + sinh φ * sinh s) + us * (cosh s * sin χ) = γ * A ∧ A ^ 2 ≤ ua ^ 2 + us ^ 2 := by
+  intro ua us γ A
+  have h1 := cosh_sq φ; have h2 := cosh_sq s; have h3 := sin_sq_add_cos_sq χ
+  have e : γ ^ 2 = 1 + (ua ^ 2 + us ^ 2) := by
+    simp only [γ, ua, us]
+    generalize cosh φ = p at *; generalize sinh φ = q at *; generalize cosh s = c at *; generalize sinh s = t at *
+    generalize cos χ = x at *; generalize sin χ = y at *
+    linear_combination (c ^ 2 - t ^ 2 * x ^ 2) * h1 + h2 - t ^ 2 * h3
+  refine ⟨e, ?_, ?_⟩
+  · simp only [γ, ua, us, A]
+    generalize cosh φ = p at *; generalize sinh φ = q at *; generalize cosh s = c at *; generalize sinh s = t at *
+    generalize cos χ = x at *; generalize sin χ = y at *
+    linear_combination (-(c * t * (1 - x ^ 2))) * h1 + c * t * h3
+  · have : γ ^ 2 - 1 - A ^ 2 = sinh φ ^ 2 * sin χ ^ 2 := by
+      simp only [γ, A]
+      generalize cosh φ = p at *; generalize sinh φ = q at *; generalize cosh s = c at *; generalize sinh s = t at *
+      generalize cos χ = x at *; generalize sin χ = y at *
+      linear_combination (c ^ 2 - t ^ 2) * h1 + (q ^ 2 + 1 - q ^ 2 * x ^ 2) * h2 - q ^ 2 * h3
+    have h4 : 0 ≤ sinh φ ^ 2 * sin χ ^ 2 := by positivity
+    linarith
+
 section Chain
 variable {n : ℕ} {t₀ τ₀ : ℕ → ℝ} {d : ℕ → ℝ → ℝ}
 

@@ -12,7 +12,7 @@ SRKit	srkit-core/collide.rs	gamma_of boost_event to_frame from_frame gamma_rel_m
 SRKit	srkit-core/frames.rs	coordinates event time distance	proved	fromFrame_toFrame toFrame_fromFrame boost_mink	over the reals
 SRKit	srkit-core/frames.rs	null_coordinates from_null_coordinates	proved	null_boost from_null_null	over the reals
 SRKit	srkit-core/frames.rs	light_cone_coordinates	proved	lightAge_eq_distance	over the reals
-SRKit	srkit-core/frames.rs	radar	part	radar_inertial	straight worldlines; for others the two crossings are unique (reception_strictMono)
+SRKit	srkit-core/frames.rs	radar	proved	radar_inertial segment_search anchored newton_bracket	not that the loop ends within its 100 steps
 SRKit	srkit-core/kepler.rs	eccentric_anomaly	part	eccentric_anomaly_unique newton_from_above	the root is unique, but the loop does not reach it for every e < 1: it runs away from e = 0.994 up
 SRKit	srkit-core/kepler.rs	position_in_plane true_anomaly	proved	position_radius trueAnomaly_eq state_solves	over the reals
 SRKit	srkit-core/kinematics.rs	new*2 is_finite to dot	plumbing		
@@ -25,8 +25,8 @@ SRKit	srkit-core/kinematics.rs	aberrate_angle	proved	aberrateAngle_eq	over the r
 SRKit	srkit-core/kinematics.rs	speed_of_rapidity	proved	boost_tanh_mul_boost_tanh	collinear rapidities add
 SRKit	srkit-core/lorentz.rs	max_difference	plumbing		
 SRKit	srkit-core/lorentz.rs	boost rotation then_after*2 inverse*2 renormalized apply rotate*2 split rapidity four_velocity wigner from_rotation_vector normalized thrust turn to_lorentz to_world	proved	apply_boost apply_rotation apply_mul quat_mul apply_inverse quat_inverse renormalized_det herm_apply apply_quat4 apply_interval split_spec split_rapidity wigner_eq thrust_eq rotate_boost	over the reals
-SRKit	srkit-core/lorentz.rs	sky_to_body	part	deaberrate_eq apply_quat4	the two steps, not their composition
-SRKit	srkit-core/lorentz.rs	rotation_vector	open		
+SRKit	srkit-core/lorentz.rs	sky_to_body	proved	Views.sky_to_body deaberrate_eq apply_quat4	over the reals
+SRKit	srkit-core/lorentz.rs	rotation_vector	proved	Views.rotation_vector	over the reals
 SRKit	srkit-core/lorentz.rs	wigner_angle	proved	wigner_eq halfAngle wigner_C_pos	sign included; over the reals
 SRKit	srkit-core/math.rs	sqrt hypot	unsuited		platform square root and libm's hypot: bit tests
 SRKit	srkit-core/optics.rs	new*2 rapidity apply_many basis	plumbing		
@@ -35,22 +35,22 @@ SRKit	srkit-core/optics.rs	observe aberrate apply unapply deaberrate emission_di
 SRKit	srkit-core/orbit.rs	segment state	plumbing		
 SRKit	srkit-core/orbit.rs	from_radius_speed from_radius_acceleration sagnac doppler_range	proved	circle_accel orbit_from_accel sagnac doppler_range	over the reals
 SRKit	srkit-core/orbit.rs	thomas_precession_per_lap	part	thomas_eq	that the form without cancellation is 2π(γ − 1), not that the axis turns by it
-SRKit	srkit-core/orbit.rs	light_cone_tau	part	reception_strictMono emission_strictMono	the root is unique; the search is not proved
+SRKit	srkit-core/orbit.rs	light_cone_tau	proved	reception_strictMono emission_strictMono newton_bracket newton_stop	not that the loop ends within its 100 steps
 SRKit	srkit-core/plan.rs	name start end len is_empty iter get rest hyp_piece lin_piece null_piece circ_piece	plumbing		
 SRKit	srkit-core/plan.rs	acosh1p cosh_m1 line brake	proved	acosh1p_spec coshM1_eq line_peak line_capped brake_distance	over the reals
-SRKit	srkit-core/plan.rs	plane_through orbit_entry orbit_exit	open		
+SRKit	srkit-core/plan.rs	plane_through orbit_entry orbit_exit	proved	nearest_normal tangent_entry line_peak brake_distance	over the reals
 SRKit	srkit-core/reach.rs	flip_burn_tau flip_burn_distance	proved	flipBurn flipBurn_time	over the reals
-SRKit	srkit-core/reach.rs	reach	part	brake_distance	the braking distance; not the search for the turning time
+SRKit	srkit-core/reach.rs	reach	proved	reach_rate steered_motion brake_distance newton_bracket	not that the loop ends within its 80 steps
 SRKit	srkit-core/rindler.rs	of	plumbing		
 SRKit	srkit-core/rindler.rs	margin can_signal last_signal_time margin_to_be_seen horizon_distance	proved	canSignal_iff canBeSeen_iff receivesRightRay_iff	any event, off the line of thrust too; over the reals
 SRKit	srkit-core/rocket.rs	mass_ratio rapidity_of_mass_ratio propellant_per_dry_mass sail_rapidity kinetic_per_rest_energy	proved	rocket_equation exhaust_speed massRatio_inverse sail_rapidity coshM1_eq	over the reals
 SRKit	srkit-core/rocket.rs	energy_per_dry_rest_energy	plumbing		a unit choice
 SRKit	srkit-core/roots.rs	bisect	proved	bisect_bracket bisect_root	over the reals
-SRKit	srkit-core/roots.rs	newton	open		
+SRKit	srkit-core/roots.rs	newton	proved	newton_bracket newton_stop	the bracket always holds the root, and a small step means a small error; not that 100 steps are enough
 SRKit	srkit-core/roots.rs	light_meets_line	proved	lightMeetsLine_iff	over the reals
 SRKit	srkit-core/segment.rs	new*7 from_proper_velocity between rest inertial hyperbolic circular null t0 t1 set_t1 is_null kind_name validate	plumbing		
 SRKit	srkit-core/segment.rs	cone_closed_form	proved	cone_iff_quadratic cone_disc_nonneg cone_quadratic_iff accelerated_side_unique	over the reals
-SRKit	srkit-core/segment.rs	recv send	part	reception_strictMono emission_strictMono recv_inertial send_inertial scalar_root	the root is unique for every segment kind; that Newton's loop finds it is not proved
+SRKit	srkit-core/segment.rs	recv send	proved	reception_strictMono emission_strictMono recv_inertial send_inertial scalar_root newton_bracket newton_stop	not that the loop ends within its 100 steps
 SRKit	srkit-core/segment.rs	at	proved	hyperbolic_deriv burn_deriv burn_deriv_photon steered_motion steered_unit circle_accel	every kind of segment; over the reals
 SRKit	srkit-core/segment.rs	pivot	part	canSignal_iff	as the event whose light cone is the horizon
 SRKit	srkit-core/segment.rs	d_sinh d_cosh mass_fraction acceleration dtau t_of_tau at_tau proper_duration vmax horizon_margin	proved	dSinh_eq dCosh_eq burn_acceleration hyperbolic_dtau dcosh_from_dsinh hyperbolic_deriv burn_deriv steered_time speed_peaks_at_end canSignal_iff	over the reals
@@ -59,13 +59,13 @@ SRKit	srkit-core/shoot.rs	projectile light_direction scatter_front front_speed s
 SRKit	srkit-core/time.rs	from_ticks*2 from_millis*2 from_raw_millis raw_millis from_raw_ticks*2 raw_ticks from_decimal*2 checked_add*2 checked_sub*2 signed_duration_since duration_since local_seconds_since modulo_millis modulo_ticks modulo local_seconds_since_at phase_seconds_at phase_seconds from_unsigned_ticks from_unsigned_millis from_parts is_negative magnitude_millis magnitude_ticks local_seconds_at negated local_seconds	plumbing		big-integer add, subtract, remainder
 SRKit	srkit-core/time.rs	stationary_arrival_metres stationary_signal_arrived light_travel_time_metres	proved	whole_then_rest_le lightTravelMillis_isLeast	integers, no rounding
 SRKit	srkit-core/trip.rs	new*3 state state_clamped tau_of_u tau_of_v mass_ratio*2	proved	flipBurn_time leg_capped trip_null_steps trip_state_deriv trip_inverse rocket_equation	over the reals
-SRKit	srkit-core/trip.rs	light_cone_tau	part	trip_inverse	events on the line of flight; off it the search is not proved
+SRKit	srkit-core/trip.rs	light_cone_tau	proved	trip_inverse off_axis newton_bracket newton_stop	not that the loop ends within its 100 steps
 SRKit	srkit-core/units.rs	new length_m time_from_si time_to_si length_from_si length_to_si speed_from_si speed_to_si accel_from_si accel_to_si	plumbing		
 SRKit	srkit-core/vec3.rs	new from_array to_array is_finite dot cross norm_squared norm dist normalized normalized_or	plumbing		
-SRKit	srkit-core/vec3.rs	perpendicular	open		
+SRKit	srkit-core/vec3.rs	perpendicular	proved	nearest_normal	over the reals
 SRKit	srkit-core/worldline.rs	new*3 segments*2 len is_empty has_null find find_tau at at_tau vmax from_anchored push prune_before view check_continuity	plumbing		
-SRKit	srkit-core/worldline.rs	recv send seen_from	part	reception_strictMono emission_strictMono	the root is unique; the search over segments is not proved
-SRKit	srkit-core/worldline.rs	anchor tau t_of_tau	open		
+SRKit	srkit-core/worldline.rs	recv send seen_from	proved	reception_strictMono emission_strictMono segment_search newton_bracket newton_stop	not that the loop ends within its 100 steps
+SRKit	srkit-core/worldline.rs	anchor tau t_of_tau	proved	anchored	over the reals
 SRKit	srkit-edu/axis.rs	value*2 next at_least text*2 new*2 count indices label	plumbing		drawing
 SRKit	srkit-edu/diagram.rs	to_pixels new theme title subtitle axis_titles legend grid coordinates worldline worldline_between event event_placed light_cone signal simultaneity constant_position frame_axes frame_grid proper_time_ticks rindler_horizon seen layout render	plumbing		drawing
 SRKit	srkit-edu/geometry.rs	is_finite contains	plumbing		drawing
@@ -77,17 +77,18 @@ SRKit	srkit-edu/style.rs	pattern new series light guide horizon with_colour with
 SRKit	srkit-edu/svg.rs	new finish open attr num points children content empty text close close_inline	plumbing		drawing
 SRKit	srkit-edu/view.rs	new*3 moving_with equal_scales axis	plumbing		drawing
 SRKit	srkit-edu/view.rs	from_velocity frame coords event	plumbing		one-line calls of the core boost
-SRKit	srkit-flrw/conformal.rs	conformal_time conformal_time_at_scale_factor conformal_time_limit conformal_time_remaining time_at_conformal_time time_at_conformal_time_remaining	open		incomplete Beta integral by series
-SRKit	srkit-flrw/conformal.rs	comoving_distance comoving_distance_at_redshift particle_horizon particle_horizon_proper event_horizon event_horizon_proper reach last_contact_time last_light_time last_reply_time light_reception light_arrival_time light_emission_time	part	light_conformal reach_iff	given conformal time; the series that compute it are not covered
-SRKit	srkit-flrw/conformal.rs	reachable_share_of_observable reach_volume_ratio reach_mass	open		
+SRKit	srkit-flrw/conformal.rs	conformal_time conformal_time_at_scale_factor conformal_time_limit conformal_time_remaining	proved	Conformal.conformal_time early_start late_end total	the total as a constant in Γ functions was compared, not proved
+SRKit	srkit-flrw/conformal.rs	time_at_conformal_time time_at_conformal_time_remaining	proved	Conformal.conformal_time early_strictMono late_strictAnti newton_concave log_slopes	Newton never overshoots; not how many steps it takes
+SRKit	srkit-flrw/conformal.rs	comoving_distance comoving_distance_at_redshift particle_horizon particle_horizon_proper event_horizon event_horizon_proper reach last_contact_time last_light_time last_reply_time light_reception light_arrival_time light_emission_time	proved	light_conformal reach_iff Conformal.conformal_time newton_concave	over the reals
+SRKit	srkit-flrw/conformal.rs	reachable_share_of_observable reach_volume_ratio reach_mass	proved	Conformal.conformal_time Views.reach_mass	over the reals
 SRKit	srkit-flrw/cosmology.rs	with_time_unit per_year per_second from_km_s_mpc from_h_lambda_per_year in_time_unit h0 omega_m omega_lambda time_unit_seconds length_unit_metres acceleration_from_si h_lambda	plumbing		
 SRKit	srkit-flrw/cosmology.rs	scale_factor_at_redshift redshift_at_scale_factor scale_factor_at_equality scale_factor ln_scale_factor time_at_scale_factor time_at_ln_scale_factor hubble hubble_at_scale_factor age time_at_redshift lookback_time redshift_between	proved	scale_deriv friedmann time_at_scale age ln_scale redshift_between redshift_inverse	over the reals; the large-t forms agree to rounding, which is not proved
 SRKit	srkit-flrw/desitter.rs	h_lambda_si de_sitter_horizon de_sitter_temperature cmb_temperature cmb_temperature_at_scale_factor sink_temperature lambda_tidal_acceleration_si scale_factor_overflow_time	plumbing		definitions with measured constants
 SRKit	srkit-flrw/desitter.rs	cmb_crossover_scale_factor cmb_crossover_time lambda_tidal_acceleration recession_speed de_sitter_recession_speed	proved	crossover time_at_scale deSitter_tidal recession	over the reals
-SRKit	srkit-flrw/desitter.rs	last_light_gain	open		
+SRKit	srkit-flrw/desitter.rs	last_light_gain	proved	Views.last_light_gain photons_left	over the reals
 SRKit	srkit-flrw/drag.rs	coasting_proper_velocity coasting_rapidity coasting_gamma drag_limited_proper_velocity drag_limited_gamma de_sitter_thrust_proper_velocity	proved	peculiar thrust_solution coasting_forms deSitter_thrust	over the reals
-SRKit	srkit-flrw/drag.rs	thrust_proper_velocity	part	thrust_solution	given the integral of the scale factor, which the code takes from a series
-SRKit	srkit-flrw/drag.rs	scale_factor_integral de_sitter_thrust_proper_time	open		
+SRKit	srkit-flrw/drag.rs	thrust_proper_velocity	proved	thrust_solution scale_integral	over the reals
+SRKit	srkit-flrw/drag.rs	scale_factor_integral de_sitter_thrust_proper_time	proved	scale_integral drift_deriv deSitter_tau deSitter_forms	over the reals
 SRKit	srkit-gr/hawking.rs	power_coefficient temperature entropy power	plumbing		formulas quoted from quantum field theory
 SRKit	srkit-gr/hawking.rs	lifetime mass_for_lifetime	proved	hawking_lifetime	from the loss rate; over the reals
 SRKit	srkit-gr/hawking.rs	mass_loss_rate	part	hawking_lifetime	its 1/M² form; the constant is not derived
@@ -100,7 +101,7 @@ SRKit	srkit-gr/schwarzschild.rs	photon_sphere_radius isco_radius circular_orbit_
 SRKit	srkit-gr/schwarzschild.rs	marginally_bound_radius circular_orbit_dt_dtau	proved	marginally_bound circular_dt_dtau	over the reals
 SRKit	srkit-gr/weak_field.rs	shapiro_delay_leg shapiro_delay shapiro_delay_between static_rate_offset circular_orbit_rate_offset orbit_vs_surface_rate_offset	proved	shapiro_leg shapiro_between rate_offsets surface_offset	as the first-order terms they claim to be
 SRKit	srkit-gr/weak_field.rs	einstein_angle	proved	einstein_angle	from the lens equation, given the weak-field bend
-SRKit	srkit-gr/weak_field.rs	deflection_angle	open		
+SRKit	srkit-gr/weak_field.rs	deflection_angle	proved	Views.deflection_angle	the pull of an index 1 + 2m/r along the straight line
 SRKit	srkit-gravity/kepler.rs	stumpff propagate two_body elements state_from_anomaly	proved	universal_ellipse universal_hyperbola universal_parabola posn_deriv velo_deriv rad_pos kepF_strictMono twoBody ecc_conserved conic state_solves	a gravity patch to SR, not GR; over the reals, with the root found
 SRKit	srkit-gravity/moving.rs	velocity gamma record forget_before new	plumbing		
 SRKit	srkit-gravity/moving.rs	to_global to_rest	proved	fromFrame_toFrame toFrame_fromFrame composeVelocities_eq	over the reals
@@ -113,12 +114,15 @@ SRKit	srkit-gravity/nbody.rs	accelerations energy	part	total_force total_torque 
 SRKit	srkit-gravity/nbody.rs	eih_corrections energy_1pn	open		1PN terms: a gravity patch to SR
 SRKit	srkit-gravity/view.rs	new bodies len is_empty times record forget_before	plumbing		
 SRKit	srkit-gravity/view.rs	aberrate	proved	aberrate_eq seenDir_norm	over the reals
-SRKit	srkit-gravity/view.rs	state retarded seen	open		
+SRKit	srkit-gravity/view.rs	state	proved	hermite	over the reals
+SRKit	srkit-gravity/view.rs	retarded seen	proved	hermite bisect_bracket emission_strictMono aberrate_eq playback_eq	one root while the body is slower than light; the walk back over samples by reading
 SRKit	srkit-log/exact.rs	time_at grid	plumbing		
 SRKit	srkit-log/exact.rs	tick_at	proved	tick_at firstTick	over the reals
 SRKit	srkit-log/exact.rs	arrival_tick	part	firstTick old_early_iff tick_delay fix_never_early settle_sound	as fixed on the branch claude/arrival-tick-rounding-2026-12-23; positions are still rounded to the grid
 SRKit	srkit-log/lib.rs	id at payload new*2 append try_append len is_empty get archive to_text from_text peek history replan	plumbing		
-SRKit	srkit-log/lib.rs	arrival known_by light_age read read_until	open		
+SRKit	srkit-log/lib.rs	arrival	proved	reception_strictMono segment_search newton_bracket	as recv
+SRKit	srkit-log/lib.rs	known_by read	proved	inbox_read inbox_twice	
+SRKit	srkit-log/lib.rs	light_age read_until	plumbing		
 GRKit	grkit-arrival/interval.rs	lo hi width mid is_bounded	plumbing		
 GRKit	grkit-arrival/interval.rs	up down new point pi mag contains is_positive hull sqrt powi	proved	le_up_of_rounds down_le_of_rounds mem_new mem_point mem_pi mem_add mem_sub mem_mul mem_div mem_sqrt mem_powi mem_hull	binary64 from the bits, given a processor that follows IEEE 754
 GRKit	grkit-arrival/lib.rs	image arrival decide	proved	arrival_sound turning_ray direct_ray bracket_spec ceilScaled_spec ray_unique three_mul_mem three_m	given IEEE 754 and with 3m rounded outward (branch claude/arrival-3m-enclosure-2026-12-23)
@@ -126,11 +130,16 @@ GRKit	grkit-arrival/quad.rs	integrate	proved	integrate_mem cell_mem adapt_mem	gi
 GRKit	grkit-arrival/taylor.rs	constant var scale shift sqrt	proved	Jet.constant Jet.var Jet.scale Jet.shift Jet.sqrt Jet.mul Jet.div taylor_mean	given IEEE 754
 GRKit	grkit-match/lib.rs	new index	plumbing		
 GRKit	grkit-match/lib.rs	impact_parameter turning_radius sweep_from_turning sweep_between time_from_turning time_between deflection capture_impact_parameter born_bend	proved	patch_turning patch_sweep patch_time patch_deflection born_bend	SRKit's gravity patch, not GR; over the reals
-GRKit	grkit-match/lib.rs	sweep_from_turning_by_quadrature image view gr_view seen_bend einstein_ring dark_disc patch_turning_sweep	open		
+GRKit	grkit-match/lib.rs	sweep_from_turning_by_quadrature	open		
+GRKit	grkit-match/lib.rs	image	proved	turning_mono between_mono bisect_monotone	the kit tests the two monotone branches; here they are proved
+GRKit	grkit-match/lib.rs	patch_turning_sweep	proved	turning_mono patch_sweep	over the reals
+GRKit	grkit-match/lib.rs	view gr_view seen_bend dark_disc	proved	patch_turning dark_edge dark_edge_inside escapes_of_sub absorbed_of_super escape_cone ring_iff	over the reals
+GRKit	grkit-match/lib.rs	einstein_ring	proved	ring_iff turning_mono turningTotal_strictAnti born_bend bisect_bracket	over the reals
 GRKit	grkit-match/lib.rs	delay_row	plumbing		a table row
 GRKit	grkit-methods/binary.rs	table at_rest new static_pair kepler_pair pn_pair state	plumbing		
-GRKit	grkit-methods/binary.rs	spline_second_derivatives spline_eval spline_eval_at locate	open		
-GRKit	grkit-methods/binary.rs	horizon term total_mass separation	open		
+GRKit	grkit-methods/binary.rs	spline_second_derivatives spline_eval spline_eval_at locate	proved	spline_pivot spline_solve spline_piece spline_smooth locate_unique	over the reals
+GRKit	grkit-methods/binary.rs	horizon term	proved	horizons boost_covector kerrSchild_radius	over the reals; the sum over holes is an approximation
+GRKit	grkit-methods/binary.rs	total_mass separation	plumbing		
 GRKit	grkit-methods/binary.rs	validity inside_a_hole vacuum_residual	unsuited		an approximate metric with a measured residual
 GRKit	grkit-methods/json.rs	parse get num str arr obj	plumbing		
 GRKit	grkit-methods/lens.rs	kerr_series patch_series	open		
@@ -153,31 +162,38 @@ GRKit	grkit-metric/kerr_schild.rs	radius	proved	kerrSchild_radius	over the reals
 GRKit	grkit-metric/kerr_schild.rs	lz bl_to_ks	open		
 GRKit	grkit-metric/metric.rs	det inverse metric_derivatives christoffel norm_covector raise lower complete_momentum geodesic_rhs	proved	inverse_spec dual_ring dual_div dual_functions christoffel_spec norm_conserved lower_raise Tensor.complete_momentum killing	any metric; over the reals
 GRKit	grkit-metric/metric.rs	metric_jet geodesic_rhs_jet	part	norm_conserved dual_ring	the same maths; the four-slot jet is not written out
-GRKit	grkit-metric/metric.rs	riemann ricci kretschmann	open		
+GRKit	grkit-metric/metric.rs	riemann ricci kretschmann	part	christoffel_spec dual_ring dual_functions	the connection and its derivatives; the contractions are the definitions, copied by eye
 GRKit	grkit-metric/ode.rs	integrate	part	dormandPrince_order5 dormandPrince_order4 dormandPrince_fsal	the table's order conditions, not step control
 GRKit	grkit-metric/real.rs	var*2 constant seed	proved	dual_var dual_ring dual_div dual_functions	over the reals
 GRKit	grkit-metric/spherical.rs	new*3	plumbing		
 GRKit	grkit-metric/spherical.rs	horizons*2 photon_sphere*2 isco_residual*2 static_radius throat	proved	rn_horizons rn_photon rn_isco kottler_horizons kottler_lapse kottler_photon kottler_isco kottler_static ellis_throat circular_L2	over the reals
-GRKit	grkit-metric/spherical.rs	deflection_series deflection ellip_k	open		
+GRKit	grkit-metric/spherical.rs	deflection_series	open		
+GRKit	grkit-metric/spherical.rs	deflection ellip_k	proved	ellis_sweep Carlson.ellip_k	over the reals
 GRKit	grkit-num/lib.rs	bisect	proved	bisect_bracket bisect_root	over the reals
-GRKit	grkit-num/lib.rs	carlson_rf legendre_k legendre_f	open		
+GRKit	grkit-num/lib.rs	carlson_rf legendre_k legendre_f	proved	Carlson.Run.carlson_rf legendre_K legendre_F	over the reals: the truncated series is within 2^-53
 GRKit	grkit-num/lib.rs	integrate	unsuited		Gauss–Kronrod with a heuristic error estimate
 GRKit	grkit-prec/ball.rs	nan zero mid_mag_up mid_mag_down lower_abs from_i64 div_u64 add_b sub_b mul_b div_b sqrt_b le_i64	proved	mem_ofInt lowerAbs_le mem_divNat mem_add mem_sub mem_mul mem_div mem_sqrt leInt_sound	integers, no rounding; the integer root's start is a hypothesis
 GRKit	grkit-prec/ball.rs	mul_2exp	plumbing		
 GRKit	grkit-prec/ball.rs	ln2 ln_b widen mid_f64 rel_bits	open		
-GRKit	grkit-prec/cells.rs	new to_fixed from_i128_pow2 from_f64 to_f64 add*2 sub mul_i64	open		
+GRKit	grkit-prec/cells.rs	new add*2 sub mul_i64	proved	rebase fixed_exact	steps are still rounded before they are added
+GRKit	grkit-prec/cells.rs	to_fixed from_i128_pow2 from_f64 to_f64	open		
 GRKit	grkit-prec/dd.rs	new add_dd neg_dd mul_dd mul_f64 div_dd sqrt_dd exp_dd ln_dd	open		double-double: error-free transforms
-GRKit	grkit-prec/decide.rs	escalate	open		
-GRKit	grkit-prec/ell.rs	rf rj rd rc new sn reduce at e_inc pi_inc pi_c	open		Carlson integrals: not in Mathlib
+GRKit	grkit-prec/decide.rs	escalate	proved	Tables.escalate	given that each rung is right when it answers
+GRKit	grkit-prec/ell.rs	rf rj rd rc	proved	rf_duplication rj_duplication rf_series rj_series rc_series tail_bounds rc_half	the formulas and the tail bound added to the radius
+GRKit	grkit-prec/ell.rs	reduce e_inc pi_inc pi_c	proved	legendre_E legendre_Pi legendre_K crossing	over the reals
+GRKit	grkit-prec/ell.rs	new at	part	legendre_K legendre_E	K and E; the theta constants and sn are not covered
+GRKit	grkit-prec/ell.rs	sn	open		theta functions
 GRKit	grkit-prec/iv.rs	point	open		
-GRKit	grkit-prec/kerr_cf.rs	new at radial_period polar_period mean_dt_dlambda	open		
+GRKit	grkit-prec/kerr_cf.rs	new radial_period polar_period	proved	radial_bound brackets partial_fractions polar_turning polar_sn bisect_root crossing	over the reals
+GRKit	grkit-prec/kerr_cf.rs	at mean_dt_dlambda	part	radial_bound brackets double_pole simple_pole polar_time	given sn, whose theta series is not covered
 GRKit	grkit-prec/lib.rs	bytes u64 i64 f64	plumbing		
 GRKit	grkit-prec/lib.rs	next_up next_down	proved	key_up le_up_of_rounds down_le_of_rounds	the same bit step as grkit-arrival's
-GRKit	grkit-prec/lib.rs	dyadic_to_f64	open		
+GRKit	grkit-prec/lib.rs	dyadic_to_f64	open		rounds twice for subnormal results, so not always correctly
 GRKit	grkit-prec/mag.rs	is_zero pow2	plumbing		
 GRKit	grkit-prec/mag.rs	from_u128 cmp_mag add_up sub_down mul_up mul_down div_up mul_2exp sqrt_down sqrt_up	proved	fromU128_up fromU128_down gt_iff Mag.add_up Mag.sub_down Mag.mul_up Mag.mul_down Mag.div_up Mag.val_mul2 Mag.sqrt_down Mag.sqrt_up	integers, no rounding
 GRKit	grkit-prec/mag.rs	from_f64_up to_f64_up log2 pow_up	open		to_f64_up rounds to nearest, not up, for subnormal results (reports and tests only)
-GRKit	grkit-prec/problems.rs	kerr_initial kerr_rk4 kerr_constraints arrival_ticks arrived	open		
+GRKit	grkit-prec/problems.rs	arrival_ticks arrived	proved	radial_light leInt_sound	the logarithm's ball is not covered
+GRKit	grkit-prec/problems.rs	kerr_initial kerr_rk4 kerr_constraints	open		
 GRKit	grkit-prec/real.rs	from_mag mid_ball abs_up_mag inflate_mag endpoints	plumbing		
 GRKit	grkit-prec/real.rs	hull_b is_pos exp_b sin_cos_b atan_b pi_b sqrt0_b round_mid	open		
 GRKit	grkit-render-gpu/lib.rs	new rays rays_cpu colour compare	unsuited		GPU preview, f32
@@ -191,10 +207,13 @@ GRKit	grkit-render/js.rs	hypot2 hypot3 nrm dot cross sub sq rand	plumbing
 GRKit	grkit-render/json.rs	write render fixed	plumbing		
 GRKit	grkit-render/kerr/cx.rs	new re abs scale	plumbing		
 GRKit	grkit-render/kerr/cx.rs	sqrt	proved	csqrt	over the reals
-GRKit	grkit-render/kerr/disc.rs	new u_at crossing r_at disc_hit	open		
-GRKit	grkit-render/kerr/ell.rs	rf rf_c rc1 rj new reduce sncndn f pi_c pi_w	open		Carlson integrals: not in Mathlib
+GRKit	grkit-render/kerr/disc.rs	new u_at crossing r_at disc_hit	proved	quartic polar_potential polar_cn KerrRays.crossing mino_four mino_two mino_none none_pos newton_bracket	over the reals
+GRKit	grkit-render/kerr/ell.rs	rf rc1 rj	proved	Carlson.Run.carlson_rf Carlson.Run.rj rf_poly rj_poly rc_atan rc_log	over the reals: the truncated series is within 2^-53
+GRKit	grkit-render/kerr/ell.rs	rf_c	part	rfc_duplication	each step for conjugate arguments; not the closing polynomial
+GRKit	grkit-render/kerr/ell.rs	new reduce sncndn f pi_c pi_w	proved	legendre_K descend J_last jacobi_exists J_shift J_pi legendre_F legendre_Pi KerrRays.crossing	over the reals
 GRKit	grkit-render/kerr/quad.rs	integrate integrate_batch	unsuited		Gauss–Kronrod with a heuristic error estimate
-GRKit	grkit-render/kerr/ray.rs	new*2 alpha omega varpi sig trace trace_with	open		
+GRKit	grkit-render/kerr/ray.rs	new*2 alpha omega varpi sig	proved	horizons station	over the reals
+GRKit	grkit-render/kerr/ray.rs	trace trace_with	part	launch_constants quartic linear_nonneg mino_four mino_two mino_none polar_cn polar_dn polar_complement phi_rate phi_polar remainder_factor	all but the radial part of φ, which is a heuristic quadrature
 GRKit	grkit-render/kerr/render.rs	direction render ppm	unsuited		image loop
 GRKit	grkit-render/kerr/roots.rs	roots	proved	ferrari resolvent_root quad quad_complex	over the reals
 GRKit	grkit-render/kerr/shade.rs	new camera sample render ppm g_ppm	unsuited		image loop
@@ -207,7 +226,9 @@ GRKit	grkit-render/optics.rs	trace_ray disc_edge null_path	unsuited		numerical r
 GRKit	grkit-render/orbit.rs	render	unsuited		image loop
 GRKit	grkit-render/shift.rs	new*4 rgby blackbody_xyz	plumbing		
 GRKit	grkit-render/shift.rs	minus_gtt at zamo static_at energy_per_e*2 v_zamo g_stationary keplerian isco beta_zamo	proved	stationary_norm zamo_L ergosurface frequency v_zamo kepler_omega kepler_norm isco_eq composeVelocities_eq	over the reals
-GRKit	grkit-render/shift.rs	pixel g page_thorne temperature emitter	open		
+GRKit	grkit-render/shift.rs	pixel g emitter	proved	aberrate_eq dopplerFactor_eq frequency kepler_omega kepler_norm	over the reals
+GRKit	grkit-render/shift.rs	page_thorne	proved	flux_roots flux_bracket flux_integrand omega_slope flux	over the reals
+GRKit	grkit-render/shift.rs	temperature	plumbing		
 GRKit	grkit-render/shift.rs	cie_xyz planck_lambda xyz_to_linear_srgb	unsuited		colour fits and standards
 GRKit	grkit-render/sling.rs	ship_path build frame	unsuited		image loop
 GRKit	grkit-render/table.rs	exact_sweep build far_dir locate	unsuited		table, error measured
@@ -216,7 +237,7 @@ GRKit	grkit-schwarzschild/lib.rs	horizon_radius photon_sphere_radius static_rate
 GRKit	grkit-schwarzschild/lib.rs	critical_impact_parameter	proved	VeffNull_le no_turning_point_of_lt photonSphere_forbidden_of_gt	
 GRKit	grkit-schwarzschild/lib.rs	periapsis periapsis_above_photon_sphere	proved	periapsis_root periapsis_above periapsis_gt periapsis_unique	over the reals
 GRKit	grkit-schwarzschild/lib.rs	sweep_from_periapsis_by_quadrature time_from_periapsis time_between	proved	sweep_integrand_null legCode_eq time_integrand_null relExcess_mem	the integrand and its substitution; the quadrature's own error is not covered
-GRKit	grkit-schwarzschild/lib.rs	sweep_from_periapsis sweep_between deflection	part	sweep_integrand_null legCode_eq	the integral, not its closed form in Carlson's R_F
+GRKit	grkit-schwarzschild/lib.rs	sweep_from_periapsis sweep_between deflection	proved	sweep_integrand_null legCode_eq sweep_cubic sweep_closed sweep_down	over the reals
 GRKit	grkit-schwarzschild/lib.rs	image	proved	ray_unique sweepTurning_strictAnti sweepDirect_strictMono turningTotal_strictAnti	one ray per order; over the reals
 GRKit	grkit-schwarzschild/lib.rs	launch	proved	escapes_of_sub absorbed_of_sub absorbed_of_super escapes_of_super escape_cone	as fixed on the branch claude/launch-inside-photon-sphere-2026-12-23; over the reals
 GRKit	grkit-schwarzschild/lib.rs	impact_parameter isotropic_radius areal_radius isotropic_index	proved	impact_isotropic isotropic_inverse isotropic	over the reals

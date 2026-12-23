@@ -18,9 +18,9 @@ they leave out. `python3 scripts/kit_coverage.py` counts it and checks that each
 
 | | proved | part | open | coverage | plumbing | unsuited |
 |---|---|---|---|---|---|---|
-| SRKit | 217 | 41 | 32 | 74% | 287 | 7 |
-| GRKit | 124 | 10 | 119 | 49% | 82 | 121 |
-| both | 341 | 51 | 151 | 62% | 369 | 128 |
+| SRKit | 269 | 17 | 2 | 93% | 289 | 7 |
+| GRKit | 188 | 17 | 45 | 75% | 85 | 121 |
+| both | 457 | 34 | 47 | 84% | 374 | 128 |
 
 *Proved* means that the mathematics the function computes is a theorem here, almost always over the real numbers. It
 does not mean that the Rust is verified, that a Newton loop converges, or that `f64` is accurate; the last column of
@@ -28,8 +28,14 @@ the map says which. *Part* means some of what it claims. *Unsuited* functions ar
 loops and GPU previews, where a test is the right check. Coverage is proved / (proved + part + open). The Python and
 JavaScript bindings and the GLSL are not counted: they wrap or copy these functions.
 
-What is left in GRKit is mostly elliptic integrals (Carlson's and Jacobi's functions, which Mathlib lacks), the
-transcendental functions of the wide types, curvature tensors, and the Kerr ray tracer built on them.
+Eleven of SRKit's are bracketed searches (`recv`, `send`, `reach` and their callers). For them the theorems say that the
+root is unique, that the bracket always holds it, and that a small last step means a small error (`newton_bracket`,
+`newton_stop`). That the loop ends within its fixed number of steps is *tested*, not proved, and only for
+`Trip::light_cone_tau` and circular orbits: 300 000 random cases of each, up to `1 − β = 10⁻¹⁴`, all met the light cone to rounding.
+
+What is left in SRKit is its first post-Newtonian forces. In GRKit it is the theta series for `sn`, the transcendental
+functions and conversions of the wide types, double-double arithmetic, curvature contractions, series coefficients for
+weak deflection, and a few integrator loops.
 
 ## Ranking
 
@@ -49,7 +55,7 @@ statement sits to the code.
 | 8 | Collisions, contact, moving-sphere entry | SRKit `collide.rs`, `shoot.rs` | conservation to `1e-13` | first contact is the first; four-momentum exactly | **proved** |
 | 9 | Boost composition and the closed-form Wigner angle | SRKit `lorentz.rs` | against matrix products | the sign and the half-angle formula | **proved** |
 | 10 | Universal-variable Kepler step | SRKit `kepler.rs` | against `srkit_core::kepler` | `F′ = r > 0`, so one root | **proved**, one fault found in the elliptic solver |
-| 11 | Kerr closed forms, Carlson and Jacobi functions | GRKit `kerr_cf.rs`, `kerr/ray.rs` | `mpmath`, independent integrator | much, but Mathlib has no Carlson integrals yet | horizons, circular orbits, ISCO, shadow and separation **proved**; the elliptic integrals open |
+| 11 | Kerr closed forms, Carlson and Jacobi functions | GRKit `kerr_cf.rs`, `kerr/ray.rs` | `mpmath`, independent integrator | Mathlib has no elliptic integrals, so the whole chain from the integral to the code's formula | **proved**, but for the theta series of `sn` in `grkit-prec` and the radial part of `φ` in the ray tracer, which is a quadrature |
 
 Already proved elsewhere in this library and used by the kits: velocity addition, Doppler and aberration,
 Rindler horizon, photon sphere, ISCO, radial light travel time, SRKit's early-rejection bound
@@ -132,6 +138,32 @@ from anywhere; above it a ray from inside the photon sphere falls in. `Expanding
 equation; drag; horizons, given conformal time.
 
 **`Roots.lean`, `ArrivalTicks.lean`**: bisection, Ferrari's quartic, clipping, `three_m`, and how late a rounded-up tick can be.
+
+**Elliptic integrals** (`Carlson.lean`, `CarlsonSeries.lean`, `Elliptic.lean`), with no new dependency. They are defined as
+the integrals they are, `R_F(x, y, z) = ½∫₀^∞ dt/√((t+x)(t+y)(t+z))`, `R_J` with a fourth factor `t + p`, and each step of the
+code is a change of variable:
+
+- duplication, `s = (t + XY + YZ + ZX − λ)/4` with `X = √(t+x)` and so on (`rf_duplication`, `rj_duplication`);
+- the closing polynomial, from `∏(1 − X_i t)^{−b_i}`, with the error it leaves: `ε⁶/4` and `3ε⁶`, below `2⁻⁵³` at the
+  kits' stopping rules (`rf_poly`, `rj_poly`, `Run.carlson_rf`, `Run.rj`);
+- Legendre's `F, K, E, Π` by `t = sin²φ/sin²θ − 1` (`legendre_*`), and the arithmetic-geometric mean by
+  `u = ½(v − ab/v)` (`ellip_k`). The light sweep in Schwarzschild follows (`sweep_cubic`).
+
+**Jacobi's functions and Kerr** (`Jacobi.lean`, `KerrRays.lean`). Landen: `J(φ₀; a, b) = ½J(φ₁; (a+b)/2, √(ab))` for
+`φ₀ = ½(φ₁ + asin((a−b)/(a+b) sin φ₁))` (`landen`, `descend`). The three functions obey their differential equations, which
+fixes them (`jacobi_exists`, `jacobi_unique`), and those give the polar and radial motion (`polar_cn`, `polar_dn`,
+`radial_bound`). Mino time to infinity, with `U = Y₁Y₂ + Y₃Y₄`, `Y_i = √(r − r_i)`: `dU/dr = VW/(2√R)`, so
+`t = U(r)² − U(y)²` gives `2R_F(U², V², W²)`, for four real roots, two, or none (`mino_four`, `mino_two`, `mino_none`). With
+no real root that needs `U` to rise, which the sign of the quartic's linear coefficient ensures (`none_pos`,
+`linear_nonneg`). `t` and `φ` along bound orbits: `partial_fractions`, `brackets`.
+
+**The expanding universe's light** (`Conformal.lean`). `F = ₂F₁(1, ½; c; y)` obeys `y(1−y)F′ + (c − 1 − y/2)F = c − 1`, so each
+closed form is an antiderivative of `1/a` (`conformal_time`); horizons, last contact and thrust follow.
+
+**`Views.lean`, `Tables.lean`, `Lensing.lean`**. SRKit's planes, rotation vectors, clocks along a chain, sampled motion,
+inbox, last light. GRKit's splines (`C²`), Page and Thorne's disc flux from the orbits' `E` and `L` (`flux_bracket`,
+`flux_integrand`), 256-bit positions, escalation. On both branches of the patch's ray search the swept angle is monotone in the impact parameter
+(`turning_mono`, `between_mono`), which GRKit tests and its bisection relies on.
 
 ## The four fixes of 23 December
 
@@ -217,10 +249,17 @@ code at `e43cb08`, on 400 000 values of `M` spread evenly in `log M` over `(1e-7
 say at `min(M + e, π)`, only ever moves down towards it (`newton_from_above`). *Inferred*: that start, or a bracket, is
 the fix. SRKit's gravity crate brackets its own solver and is not affected. Nothing in SRKit was changed.
 
-## Smaller: `Mag::to_f64_up` for subnormal results
+## Smaller: two conversions round wrongly for subnormal results
 
-`grkit-prec`'s `to_f64_up` rounds to nearest, not up, when the result is subnormal. It is used in reports and tests
+`grkit-prec`'s `Mag::to_f64_up` rounds to nearest, not up, when the result is subnormal. It is used in reports and tests
 only.
+
+`grkit_prec::dyadic_to_f64` says it is "correctly rounded for any `i128`". Below `2⁻¹⁰²²` it rounds twice, first to 53
+bits and then to the subnormal's fewer bits. *Reproduced* with GRKit's own code at `6e20781`:
+`dyadic_to_f64(17607424639124331, −1077)` returns bits `0x7d1bb8060c86e`; the value is `2200928079890541.375 × 2⁻¹⁰⁷⁴`, so
+the nearest is `…86d`. In 60 000 random cases it was wrong for 24 of 18 327 subnormal results and for none of the others.
+*Inferred*: no enclosure is lost, since `Iv::from_dyadic` widens such results by one unit on each side and the error stays
+below one unit. Nothing in GRKit was changed.
 
 ## Not covered
 
@@ -232,13 +271,16 @@ only.
   series and the bracket were compared with the source by reading only. Ball arithmetic was compared bit for bit with
   `grkit-prec` (`W = 2`) on 600 random pairs for each of 13 operations, no mismatch; its square roots were checked to
   enclose on 600. 37 of the closed forms in the later files were compared with the kits at 200 random
-  points each, to `7e-12` or better, most to `1e-15`. The rest were compared by reading.
+  points each, to `7e-12` or better, most to `1e-15`. For the elliptic, Kerr, conformal, spline and disc files 30 more
+  quantities were compared at 10 to 600 points each with `mpmath`: `7e-15` or better but for Ellis's bend
+  (`1.7e-13`, where the kit subtracts `π`). No sampled ray had a quartic without real roots, so `mino_none` and `polar_dn`
+  rest on the proof and on reading. The rest were compared by reading.
 - `f64` rounding outside `grkit-arrival`, including the rounded Dormand–Prince fractions.
 - That the processor and compiler follow IEEE 754 round-to-nearest (a hypothesis, `Arith`), and that Rust's
   `f64::min`, `max` and comparisons do what the definitions say.
 - Error returns of the clock (`Overflow` at the end of the epoch range, errors from `displacement_at`).
 - The step-size control and the convergence of the integrators.
-- Convergence of Newton loops and searches over segments. That the root is unique is proved; that the loop finds it is not.
+- That Newton loops end within their fixed number of steps (see Coverage).
 - SRKit's first post-Newtonian forces and light-delayed gravity.
 
 ## Where these should live
