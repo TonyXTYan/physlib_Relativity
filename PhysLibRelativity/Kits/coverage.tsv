@@ -1,0 +1,186 @@
+# kit	file	functions	status	theorems	what is and is not covered
+SRKit	srkit-core/body.rs	new body inertial born_from_rest seen_many	plumbing		
+SRKit	srkit-core/body.rs	doppler_denominator point_at seen*2 born_cone	open		retarded point of a rigid body, straight or Born-accelerated
+SRKit	srkit-core/causal.rs	new*3 to with_c c_metres_per_second ticks_per_second grid_per_metre tick_seconds grid_metres light_steps_per_tick millisecond_metre resolution bits reach_log10_years grid seconds local_seconds local_seconds_between phase_seconds from_metres from_metres_at from_decimal	plumbing		
+SRKit	srkit-core/causal.rs	classify_at classify*2 arrived_at arrived*2	proved	arrived_iff_light compareClock_eq compareWide_eq compareNarrow_eq wide_no_overflow squareWords_spec words_cmp	integers, no rounding; transcription only
+SRKit	srkit-core/causal.rs	light_ticks_at light_ticks*2 first_arrival_at first_arrival*2	proved	lightTicks_isLeast isqrtCeil_isLeast newtonLoop_spec	integers, no rounding
+SRKit	srkit-core/causal.rs	settle_arrival*2 settle_arrival_at	part	settle_sound settle_eq_first settle_complete settle_depends_on_estimate	exact condition for a well-defined first tick; fails for fast receivers, so the general claim is false
+SRKit	srkit-core/collide.rs	gamma_of boost_event to_frame from_frame gamma_rel_minus_one centre_of_momentum elastic reflect contact	open		four-momentum, first contact
+SRKit	srkit-core/frames.rs	coordinates event time distance	open		
+SRKit	srkit-core/frames.rs	null_coordinates from_null_coordinates	open		
+SRKit	srkit-core/frames.rs	radar light_cone_coordinates	open		
+SRKit	srkit-core/kepler.rs	eccentric_anomaly position_in_plane true_anomaly	open		
+SRKit	srkit-core/kinematics.rs	new*2 is_finite to dot	plumbing		
+SRKit	srkit-core/kinematics.rs	interval2 separation can_reach velocity boost boost_rapidity*2 gamma gamma_of_speed rapidity_of_speed speed_shortfall kinetic_per_rest_energy	open		
+SRKit	srkit-core/kinematics.rs	speed_of_rapidity	proved	boost_tanh_mul_boost_tanh	collinear rapidities add
+SRKit	srkit-core/kinematics.rs	compose_velocities relative_velocity	part	boost_mul_boost abs_addVel_lt_one	collinear velocities only
+SRKit	srkit-core/kinematics.rs	doppler_factor doppler_of_rapidity	part	doppler_general doppler_forward doppler_backward	one boost, not the emitter-receiver ratio
+SRKit	srkit-core/kinematics.rs	aberrate	part	aberration sin_aberration	boost along an axis
+SRKit	srkit-core/kinematics.rs	aberrate_angle	part	aberration_halfAngle	the squared tangents, not the arctan form
+SRKit	srkit-core/lorentz.rs	max_difference	plumbing		
+SRKit	srkit-core/lorentz.rs	boost rotation then_after*2 inverse*2 renormalized apply rotate*2 split rapidity four_velocity wigner from_rotation_vector normalized rotation_vector thrust turn to_lorentz to_world sky_to_body	open		SL(2,C) and quaternion algebra
+SRKit	srkit-core/lorentz.rs	wigner_angle	part	boost_mul_boost_not_symm composite_velocity_ne	that a rotation exists, not its angle
+SRKit	srkit-core/math.rs	sqrt hypot	unsuited		platform square root and libm's hypot: bit tests
+SRKit	srkit-core/optics.rs	new*2 rapidity apply_many basis	plumbing		
+SRKit	srkit-core/optics.rs	rayleigh_resolution friis_received_power photon_bit_rate black_body_luminosity	unsuited		engineering definitions with measured constants
+SRKit	srkit-core/optics.rs	observe aberrate apply unapply deaberrate emission_distance playback	open		
+SRKit	srkit-core/orbit.rs	segment state	plumbing		
+SRKit	srkit-core/orbit.rs	from_radius_speed from_radius_acceleration sagnac thomas_precession_per_lap doppler_range light_cone_tau	open		
+SRKit	srkit-core/plan.rs	name start end len is_empty iter get rest hyp_piece lin_piece null_piece circ_piece	plumbing		
+SRKit	srkit-core/plan.rs	acosh1p cosh_m1 line brake plane_through orbit_entry orbit_exit	open		
+SRKit	srkit-core/reach.rs	reach flip_burn_tau flip_burn_distance	open		
+SRKit	srkit-core/rindler.rs	of	plumbing		
+SRKit	srkit-core/rindler.rs	margin can_signal last_signal_time margin_to_be_seen horizon_distance	part	receivesRightRay_iff causalPast_iff hypX_sub_hypT_pos	signals along the line of thrust only
+SRKit	srkit-core/rocket.rs	mass_ratio rapidity_of_mass_ratio propellant_per_dry_mass sail_rapidity kinetic_per_rest_energy	open		
+SRKit	srkit-core/rocket.rs	energy_per_dry_rest_energy	plumbing		a unit choice
+SRKit	srkit-core/roots.rs	newton bisect	open		
+SRKit	srkit-core/roots.rs	light_meets_line	proved	lightMeetsLine_iff	over the reals
+SRKit	srkit-core/segment.rs	new*7 from_proper_velocity between rest inertial hyperbolic circular null t0 t1 set_t1 is_null kind_name validate	plumbing		
+SRKit	srkit-core/segment.rs	cone_closed_form	proved	cone_iff_quadratic cone_disc_nonneg cone_quadratic_iff accelerated_side_unique	over the reals
+SRKit	srkit-core/segment.rs	recv send	part	reception_strictMono emission_strictMono recv_inertial send_inertial scalar_root	the root is unique for every segment kind; that Newton's loop finds it is not proved
+SRKit	srkit-core/segment.rs	pivot at	part	hypX_sq_sub_hypT_sq hasDerivAt_hypT hasDerivAt_hypX	the hyperbola; not steered, burn or circular segments
+SRKit	srkit-core/segment.rs	d_sinh d_cosh mass_fraction acceleration dtau t_of_tau at_tau proper_duration vmax horizon_margin	open		
+SRKit	srkit-core/shoot.rs	light_intercept	proved	lightIntercept_iff interceptDelay_eq	over the reals
+SRKit	srkit-core/shoot.rs	projectile light_direction scatter_front front_speed sphere_entry	open		
+SRKit	srkit-core/time.rs	from_ticks*2 from_millis*2 from_raw_millis raw_millis from_raw_ticks*2 raw_ticks from_decimal*2 checked_add*2 checked_sub*2 signed_duration_since duration_since local_seconds_since modulo_millis modulo_ticks modulo local_seconds_since_at phase_seconds_at phase_seconds from_unsigned_ticks from_unsigned_millis from_parts is_negative magnitude_millis magnitude_ticks local_seconds_at negated local_seconds	plumbing		big-integer add, subtract, remainder
+SRKit	srkit-core/time.rs	stationary_arrival_metres stationary_signal_arrived light_travel_time_metres	proved	whole_then_rest_le lightTravelMillis_isLeast	integers, no rounding
+SRKit	srkit-core/trip.rs	new*3 state state_clamped tau_of_u tau_of_v light_cone_tau mass_ratio*2	open		
+SRKit	srkit-core/units.rs	new length_m time_from_si time_to_si length_from_si length_to_si speed_from_si speed_to_si accel_from_si accel_to_si	plumbing		
+SRKit	srkit-core/vec3.rs	new from_array to_array is_finite dot cross norm_squared norm dist normalized normalized_or	plumbing		
+SRKit	srkit-core/vec3.rs	perpendicular	open		
+SRKit	srkit-core/worldline.rs	new*3 segments*2 len is_empty has_null find find_tau at at_tau vmax from_anchored push prune_before view check_continuity	plumbing		
+SRKit	srkit-core/worldline.rs	recv send seen_from	part	reception_strictMono emission_strictMono	the root is unique; the search over segments is not proved
+SRKit	srkit-core/worldline.rs	anchor tau t_of_tau	open		
+SRKit	srkit-edu/axis.rs	value*2 next at_least text*2 new*2 count indices label	plumbing		drawing
+SRKit	srkit-edu/diagram.rs	to_pixels new theme title subtitle axis_titles legend grid coordinates worldline worldline_between event event_placed light_cone signal simultaneity constant_position frame_axes frame_grid proper_time_ticks rindler_horizon seen layout render	plumbing		drawing
+SRKit	srkit-edu/geometry.rs	is_finite contains	plumbing		drawing
+SRKit	srkit-edu/geometry.rs	clip_segment clip_line clip_ray clip_polyline	open		
+SRKit	srkit-edu/scenes.rs	twin_paradox_diagram rindler_chase_diagram	plumbing		drawing
+SRKit	srkit-edu/scenes.rs	twin_paradox rindler_chase	plumbing		scenes built from core functions
+SRKit	srkit-edu/style.rs	pattern new series light guide horizon with_colour with_width with_dash rgb surface	plumbing		drawing
+SRKit	srkit-edu/svg.rs	new finish open attr num points children content empty text close close_inline	plumbing		drawing
+SRKit	srkit-edu/view.rs	new*3 moving_with equal_scales axis	plumbing		drawing
+SRKit	srkit-edu/view.rs	from_velocity frame coords event	plumbing		one-line calls of the core boost
+SRKit	srkit-flrw/conformal.rs	conformal_time conformal_time_at_scale_factor conformal_time_limit conformal_time_remaining time_at_conformal_time time_at_conformal_time_remaining	open		incomplete Beta integral by series
+SRKit	srkit-flrw/conformal.rs	comoving_distance comoving_distance_at_redshift particle_horizon particle_horizon_proper event_horizon event_horizon_proper reach reachable_share_of_observable reach_volume_ratio reach_mass last_contact_time last_light_time last_reply_time light_reception light_arrival_time light_emission_time	open		all follow from conformal time
+SRKit	srkit-flrw/cosmology.rs	with_time_unit per_year per_second from_km_s_mpc from_h_lambda_per_year in_time_unit h0 omega_m omega_lambda time_unit_seconds length_unit_metres acceleration_from_si h_lambda	plumbing		
+SRKit	srkit-flrw/cosmology.rs	scale_factor_at_redshift redshift_at_scale_factor scale_factor_at_equality scale_factor ln_scale_factor time_at_scale_factor time_at_ln_scale_factor hubble hubble_at_scale_factor age time_at_redshift lookback_time redshift_between	open		flat matter + Λ closed form
+SRKit	srkit-flrw/desitter.rs	h_lambda_si de_sitter_horizon de_sitter_temperature cmb_temperature cmb_temperature_at_scale_factor sink_temperature lambda_tidal_acceleration_si scale_factor_overflow_time	plumbing		definitions with measured constants
+SRKit	srkit-flrw/desitter.rs	cmb_crossover_scale_factor cmb_crossover_time lambda_tidal_acceleration recession_speed de_sitter_recession_speed last_light_gain	open		
+SRKit	srkit-flrw/drag.rs	coasting_proper_velocity coasting_rapidity coasting_gamma scale_factor_integral thrust_proper_velocity drag_limited_proper_velocity drag_limited_gamma de_sitter_thrust_proper_velocity de_sitter_thrust_proper_time	open		
+SRKit	srkit-gr/hawking.rs	power_coefficient temperature entropy power	plumbing		formulas quoted from quantum field theory
+SRKit	srkit-gr/hawking.rs	mass_loss_rate lifetime mass_for_lifetime	open		
+SRKit	srkit-gr/kerr.rs	outer_horizon_radius inner_horizon_radius ergosphere_radius horizon_angular_velocity irreducible_mass extractable_energy_fraction static_dtau_dt zamo_angular_velocity zamo_dtau_dt photon_orbit_radius marginally_bound_radius isco_radius isco_specific_energy isco_specific_angular_momentum isco_dt_dtau accretion_efficiency circular_orbit_dt_dtau circular_orbit_specific_energy circular_orbit_specific_angular_momentum circular_orbit_angular_velocity	open		
+SRKit	srkit-gr/lib.rs	gravitational_parameter mass_from_gravitational_parameter gravitational_radius gravitational_time	plumbing		
+SRKit	srkit-gr/newtonian.rs	total	plumbing		
+SRKit	srkit-gr/newtonian.rs	binding_energy_uniform_sphere circular_speed escape_speed circular_period synodic_period hohmann_transfer_time hohmann_delta_v	open		
+SRKit	srkit-gr/schwarzschild.rs	schwarzschild_radius static_dtau_dt gravitational_redshift	proved	lapse_pos redshift_ratio arrival_sub_arrival	
+SRKit	srkit-gr/schwarzschild.rs	photon_sphere_radius isco_radius circular_orbit_angular_velocity	proved	dVeffNull_eq_zero_iff VeffNull_photonSphere stable_iff kepler	
+SRKit	srkit-gr/schwarzschild.rs	marginally_bound_radius circular_orbit_dt_dtau	open		
+SRKit	srkit-gr/weak_field.rs	shapiro_delay_leg shapiro_delay shapiro_delay_between deflection_angle einstein_angle static_rate_offset circular_orbit_rate_offset orbit_vs_surface_rate_offset	open		first-order formulas
+SRKit	srkit-gravity/kepler.rs	stumpff propagate two_body elements state_from_anomaly	open		
+SRKit	srkit-gravity/moving.rs	velocity gamma record forget_before new	plumbing		
+SRKit	srkit-gravity/moving.rs	to_global to_rest rest_state bodies_at	open		
+SRKit	srkit-gravity/moving.rs	from_global	unsuited		a stated O(j t³) approximation
+SRKit	srkit-gravity/nbody.rs	new*2 newtonian with_1pn with_propagation run	plumbing		
+SRKit	srkit-gravity/nbody.rs	step	part	yoshida_order4 kick_angularMomentum drift_angularMomentum	Yoshida weights and angular momentum; RK4 and the energy error are not covered
+SRKit	srkit-gravity/nbody.rs	accelerations mass centre_of_mass to_centre_of_mass_frame momentum angular_momentum energy energy_newtonian	open		Newtonian conservation laws
+SRKit	srkit-gravity/nbody.rs	eih_corrections energy_1pn	open		1PN terms: a gravity patch to SR
+SRKit	srkit-gravity/view.rs	new bodies len is_empty times record forget_before	plumbing		
+SRKit	srkit-gravity/view.rs	state retarded seen aberrate	open		
+SRKit	srkit-log/exact.rs	time_at grid	plumbing		
+SRKit	srkit-log/exact.rs	tick_at arrival_tick	open		
+SRKit	srkit-log/lib.rs	id at payload new*2 append try_append len is_empty get archive to_text from_text peek history replan	plumbing		
+SRKit	srkit-log/lib.rs	arrival known_by light_age read read_until	open		
+GRKit	grkit-arrival/interval.rs	lo hi width mid is_bounded	plumbing		
+GRKit	grkit-arrival/interval.rs	up down new point pi mag contains is_positive hull sqrt powi	proved	le_up_of_rounds down_le_of_rounds mem_new mem_point mem_pi mem_add mem_sub mem_mul mem_div mem_sqrt mem_powi mem_hull	binary64 from the bits, given a processor that follows IEEE 754
+GRKit	grkit-arrival/lib.rs	image arrival decide	proved	arrival_sound turning_ray direct_ray bracket_spec ceilScaled_spec ray_unique three_mul_mem	given IEEE 754 and with 3m rounded outward (branch claude/arrival-3m-enclosure-2026-12-23)
+GRKit	grkit-arrival/quad.rs	integrate	proved	integrate_mem cell_mem adapt_mem	given IEEE 754
+GRKit	grkit-arrival/taylor.rs	constant var scale shift sqrt	proved	Jet.constant Jet.var Jet.scale Jet.shift Jet.sqrt Jet.mul Jet.div taylor_mean	given IEEE 754
+GRKit	grkit-match/lib.rs	new index	plumbing		
+GRKit	grkit-match/lib.rs	impact_parameter turning_radius sweep_from_turning sweep_from_turning_by_quadrature sweep_between time_from_turning time_between deflection capture_impact_parameter image view born_bend gr_view seen_bend einstein_ring dark_disc patch_turning_sweep	open		SRKit's gravity patch in closed form
+GRKit	grkit-match/lib.rs	delay_row	plumbing		a table row
+GRKit	grkit-methods/binary.rs	table at_rest new static_pair kepler_pair pn_pair state	plumbing		
+GRKit	grkit-methods/binary.rs	spline_second_derivatives spline_eval spline_eval_at locate	open		
+GRKit	grkit-methods/binary.rs	horizon term total_mass separation	open		
+GRKit	grkit-methods/binary.rs	validity inside_a_hole vacuum_residual	unsuited		an approximate metric with a measured residual
+GRKit	grkit-methods/json.rs	parse get num str arr obj	plumbing		
+GRKit	grkit-methods/lens.rs	kerr_series patch_series	open		
+GRKit	grkit-methods/lens.rs	predicted_error*3 b_min*2 rho_min	unsuited		measured error estimates
+GRKit	grkit-methods/method.rs	as_str*2 to_json summary is_inside	plumbing		
+GRKit	grkit-methods/pn.rs	coefficients xdot separation evolve	unsuited		post-Newtonian coefficients from the literature
+GRKit	grkit-methods/pn_match.rs	sxs_psi match_to_sxs dephasing t_end	unsuited		fit to numerical relativity data
+GRKit	grkit-methods/qnm.rs	at	unsuited		fitted tables
+GRKit	grkit-methods/rays.rs	scatter	unsuited		numerical ray loop
+GRKit	grkit-methods/sxs.rs	data_dir cubic4 at hdot2 centre load shipped mode strain energy_radiated ringdown_fit husa_2016	unsuited		numerical relativity data and fits
+GRKit	grkit-metric/circular.rs	photon_orbit isco static_photon_sphere	part	dVeffNull_eq_zero_iff exists_circular_iff stable_iff	Schwarzschild only
+GRKit	grkit-metric/circular.rs	omega norm_n energy_momentum de_dr bisect photon_impact	open		
+GRKit	grkit-metric/geodesic.rs	trace equatorial_deflection	open		conserved quantities along the flow
+GRKit	grkit-metric/kerr_newman.rs	new kerr energy lz	plumbing		
+GRKit	grkit-metric/kerr_newman.rs	delta horizons ergosurface photon_orbit_kerr photon_orbit_residual isco_kerr circular_energy_kerr carter radial_potential polar_potential mino_rhs integrate_mino spherical_photon_constants shadow_point	open		
+GRKit	grkit-metric/kerr_schild.rs	new kerr boyer_lindquist	plumbing		
+GRKit	grkit-metric/kerr_schild.rs	radius lz bl_to_ks	open		
+GRKit	grkit-metric/metric.rs	det inverse metric_derivatives christoffel riemann ricci kretschmann norm_covector raise lower complete_momentum geodesic_rhs metric_jet geodesic_rhs_jet	open		
+GRKit	grkit-metric/ode.rs	integrate	part	dormandPrince_order5 dormandPrince_order4 dormandPrince_fsal	the table's order conditions, not step control
+GRKit	grkit-metric/real.rs	var*2 constant seed	open		dual numbers
+GRKit	grkit-metric/spherical.rs	new*3	plumbing		
+GRKit	grkit-metric/spherical.rs	horizons*2 photon_sphere*2 isco_residual*2 deflection_series static_radius throat deflection ellip_k	open		
+GRKit	grkit-num/lib.rs	carlson_rf legendre_k legendre_f bisect	open		
+GRKit	grkit-num/lib.rs	integrate	unsuited		Gauss–Kronrod with a heuristic error estimate
+GRKit	grkit-prec/ball.rs	nan zero mid_mag_up mid_mag_down lower_abs from_i64 div_u64 add_b sub_b mul_b div_b sqrt_b le_i64	proved	mem_ofInt lowerAbs_le mem_divNat mem_add mem_sub mem_mul mem_div mem_sqrt leInt_sound	integers, no rounding; the integer root's start is a hypothesis
+GRKit	grkit-prec/ball.rs	mul_2exp	plumbing		
+GRKit	grkit-prec/ball.rs	ln2 ln_b widen mid_f64 rel_bits	open		
+GRKit	grkit-prec/cells.rs	new to_fixed from_i128_pow2 from_f64 to_f64 add*2 sub mul_i64	open		
+GRKit	grkit-prec/dd.rs	new add_dd neg_dd mul_dd mul_f64 div_dd sqrt_dd exp_dd ln_dd	open		double-double: error-free transforms
+GRKit	grkit-prec/decide.rs	escalate	open		
+GRKit	grkit-prec/ell.rs	rf rj rd rc new sn reduce at e_inc pi_inc pi_c	open		Carlson integrals: not in Mathlib
+GRKit	grkit-prec/iv.rs	point	open		
+GRKit	grkit-prec/kerr_cf.rs	new at radial_period polar_period mean_dt_dlambda	open		
+GRKit	grkit-prec/lib.rs	bytes u64 i64 f64	plumbing		
+GRKit	grkit-prec/lib.rs	next_up next_down	proved	key_up le_up_of_rounds down_le_of_rounds	the same bit step as grkit-arrival's
+GRKit	grkit-prec/lib.rs	dyadic_to_f64	open		
+GRKit	grkit-prec/mag.rs	is_zero pow2	plumbing		
+GRKit	grkit-prec/mag.rs	from_u128 cmp_mag add_up sub_down mul_up mul_down div_up mul_2exp sqrt_down sqrt_up	proved	fromU128_up fromU128_down gt_iff Mag.add_up Mag.sub_down Mag.mul_up Mag.mul_down Mag.div_up Mag.val_mul2 Mag.sqrt_down Mag.sqrt_up	integers, no rounding
+GRKit	grkit-prec/mag.rs	from_f64_up to_f64_up log2 pow_up	open		to_f64_up rounds to nearest, not up, for subnormal results (reports and tests only)
+GRKit	grkit-prec/problems.rs	kerr_initial kerr_rk4 kerr_constraints arrival_ticks arrived	open		
+GRKit	grkit-prec/real.rs	from_mag mid_ball abs_up_mag inflate_mag endpoints	plumbing		
+GRKit	grkit-prec/real.rs	hull_b is_pos exp_b sin_cos_b atan_b pi_b sqrt0_b round_mid	open		
+GRKit	grkit-render-gpu/lib.rs	new rays rays_cpu colour compare	unsuited		GPU preview, f32
+GRKit	grkit-render-gpu/merger.rs	preview new rays trace trace_raw colour_rays compare_frames	unsuited		GPU preview, f32
+GRKit	grkit-render-gpu/merger_view.rs	looking pixel to_normal inset focus_inset grkit sample observed tone direct_reference pack f16_bits view params	unsuited		GPU preview, f32
+GRKit	grkit-render/check.rs	run	plumbing		
+GRKit	grkit-render/exact.rs	new*2 sweep far_dir edge*2 light_time eval max_error	unsuited		table built from grkit-schwarzschild, error measured
+GRKit	grkit-render/fan.rs	new colour star_temperature colour_shaded render	unsuited		image loop
+GRKit	grkit-render/grid.rs	build2 build cell cell2	plumbing		
+GRKit	grkit-render/js.rs	hypot2 hypot3 nrm dot cross sub sq rand	plumbing		
+GRKit	grkit-render/json.rs	write render fixed	plumbing		
+GRKit	grkit-render/kerr/cx.rs	new re abs scale	plumbing		
+GRKit	grkit-render/kerr/cx.rs	sqrt	open		
+GRKit	grkit-render/kerr/disc.rs	new u_at crossing r_at disc_hit	open		
+GRKit	grkit-render/kerr/ell.rs	rf rf_c rc1 rj new reduce sncndn f pi_c pi_w	open		Carlson integrals: not in Mathlib
+GRKit	grkit-render/kerr/quad.rs	integrate integrate_batch	unsuited		Gauss–Kronrod with a heuristic error estimate
+GRKit	grkit-render/kerr/ray.rs	new*2 alpha omega varpi sig trace trace_with	open		
+GRKit	grkit-render/kerr/render.rs	direction render ppm	unsuited		image loop
+GRKit	grkit-render/kerr/roots.rs	roots	open		
+GRKit	grkit-render/kerr/shade.rs	new camera sample render ppm g_ppm	unsuited		image loop
+GRKit	grkit-render/merger.rs	build regime stats frame_times sky_colour initial_momenta render render_reference render_path ppm	unsuited		image loop on an approximate metric
+GRKit	grkit-render/merger_map.rs	normal_tetrad	open		
+GRKit	grkit-render/merger_map.rs	trace arriving cube_dir cube_face_uv cube_dirs towards dir dirs momenta trace_dirs map_momenta sky_map compare_maps scene_binary	unsuited		image loop on an approximate metric
+GRKit	grkit-render/method.rs	lens kerr_camera	plumbing		
+GRKit	grkit-render/optics.rs	parse new n*2	plumbing		
+GRKit	grkit-render/optics.rs	trace_ray disc_edge null_path	unsuited		numerical ray loop
+GRKit	grkit-render/orbit.rs	render	unsuited		image loop
+GRKit	grkit-render/shift.rs	new*4 rgby blackbody_xyz	plumbing		
+GRKit	grkit-render/shift.rs	minus_gtt at zamo static_at energy_per_e*2 v_zamo g_stationary keplerian isco beta_zamo pixel g page_thorne temperature emitter	open		
+GRKit	grkit-render/shift.rs	cie_xyz planck_lambda xyz_to_linear_srgb	unsuited		colour fits and standards
+GRKit	grkit-render/sling.rs	ship_path build frame	unsuited		image loop
+GRKit	grkit-render/table.rs	exact_sweep build far_dir locate	unsuited		table, error measured
+GRKit	grkit-schwarzschild/lib.rs	new m	plumbing		
+GRKit	grkit-schwarzschild/lib.rs	horizon_radius photon_sphere_radius static_rate	proved	lapse_pos dVeffNull_eq_zero_iff redshift_ratio	
+GRKit	grkit-schwarzschild/lib.rs	critical_impact_parameter	proved	VeffNull_le no_turning_point_of_lt photonSphere_forbidden_of_gt	
+GRKit	grkit-schwarzschild/lib.rs	periapsis periapsis_above_photon_sphere	proved	periapsis_root periapsis_above periapsis_gt periapsis_unique	over the reals
+GRKit	grkit-schwarzschild/lib.rs	sweep_from_periapsis_by_quadrature time_from_periapsis time_between	proved	sweep_integrand_null legCode_eq time_integrand_null relExcess_mem	the integrand and its substitution; the quadrature's own error is not covered
+GRKit	grkit-schwarzschild/lib.rs	sweep_from_periapsis sweep_between deflection	part	sweep_integrand_null legCode_eq	the integral, not its closed form in Carlson's R_F
+GRKit	grkit-schwarzschild/lib.rs	image	proved	ray_unique sweepTurning_strictAnti sweepDirect_strictMono turningTotal_strictAnti	one ray per order; over the reals
+GRKit	grkit-schwarzschild/lib.rs	launch	part	no_turning_point_of_lt photonSphere_forbidden_of_gt	rays from outside; the start inside 3m is open
+GRKit	grkit-schwarzschild/lib.rs	impact_parameter isotropic_radius areal_radius isotropic_index	open		
