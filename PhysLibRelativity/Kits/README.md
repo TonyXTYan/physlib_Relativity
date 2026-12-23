@@ -223,7 +223,8 @@ a bracket, then bisection of what is left if they run out, end within the stated
 between positive bounds. This closes Gap 4 on that branch.
 
 **`ClosePass.lean`** (SRKit, `close-passes`; a gravity patch to SR). `on_orbit`, `same_conic`: for two bodies the leapfrog in `dt = ds/U` keeps energy,
-angular momentum and the eccentricity vector exactly, whatever the step, so each point is on the true orbit and only the time errs.
+angular momentum and the eccentricity vector exactly, whatever the step if the orbit is bound (if not, while the clock's
+rate stays positive), so each point is on the true orbit and only the time errs.
 `leap_back`: for any number of bodies, 1PN terms included, a step of `−h` undoes one of `h`. `extrapolate_exact`: the extrapolation
 removes the even powers of the substep. That a symmetric step errs in even powers only is Gragg's theorem, cited here.
 
@@ -337,7 +338,8 @@ between two points on either side of the root, each inside the bracket, so that 
 *Proved* ([`Searches.lean`](Searches.lean)): `never` is a function with slopes between `3/4` and `3` on which any number
 of steps ends more than 1 from the root. `slow_body`: with slopes within a factor `3/2`, so for light up to `β = 1/5`,
 every step halves the error. `repaired`: if the steps run out and the bracket that is left is bisected, the answer is
-right for every rising function with bounded slopes, and nothing changes where the search now stops by its own test.
+right for every rising function with slopes between positive bounds, and nothing changes where the search now stops
+by its own test.
 
 *Reproduced* with SRKit's own code at `e43cb08`, one million random events per row, counting answers more than `1e-6 d` off
 the light cone:

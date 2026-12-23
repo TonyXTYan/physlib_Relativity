@@ -15,7 +15,7 @@ built from `f(x)` and four derivatives finishes.
 
 * `cubic_root`: the closed form solves the cubic `(1 − e) x + e αx³/(6α + 3x²) = M`, that is, Kepler's equation with
   `sin x ≈ x (6α − (α − 3)x²)/(6α + 3x²)`.
-* `start_residual`: for every `0 ≤ e ≤ 1` and `0 < M ≤ π`, `|x − e sin x − M| ≤ 5·10⁻⁴ x (1 − e cos x)`.
+* `start_residual`: for every `0 ≤ e ≤ 1` and `0 < M ≤ PI` (`pi64`, binary64's `π`), `|x − e sin x − M| ≤ 5·10⁻⁴ x (1 − e cos x)`.
 * `correction`: from any such start the corrected value is within `10⁻¹⁶ E` of the root.
 * `one_shot`: so the function, in exact arithmetic, is within `10⁻¹⁶ E` of `E` at every eccentricity, `e = 1` included.
 

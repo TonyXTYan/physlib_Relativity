@@ -12,8 +12,8 @@ import Mathlib.LinearAlgebra.Lagrange
 
     drift  x += (h/2)/(½v² + B) v,    kick  v += (h/U(x)) a(x),    drift as the first.
 
-* `on_orbit`: for two bodies every such step, whatever its size, keeps the energy, the angular momentum (every alternating form of `x` and `v`) and the eccentricity
-  vector exactly, so by `Kepler.conic` each point lies on the true orbit; only the time is in error.
+* `on_orbit`: for two bodies every such step that leaves the clock's rate `½v² + B` positive (any step, if the orbit is bound) keeps the energy,
+  the angular momentum (every alternating form of `x` and `v`) and the eccentricity vector exactly, so by `Kepler.conic` each point lies on the true orbit; only the time is in error.
 * `leap_back`: the step as the code writes it for any number of bodies, with the massless bodies' `W` and the 1PN auxiliary
   velocity, is undone by a step of `−h`. That symmetry is why its error has only even powers of the substep.
 * `pair_rate`: the rate given to `W` is that of `Ω`.

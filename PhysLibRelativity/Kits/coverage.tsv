@@ -201,7 +201,7 @@ GRKit	grkit-prec/problems.rs	arrival_ticks arrived	proved	radial_light leInt_sou
 GRKit	grkit-prec/problems.rs	kerr_initial kerr_rk4 kerr_constraints	proved	KerrStep.R_deriv KerrStep.Z_deriv KerrStep.constraints KerrStep.rk4_order	the constraints are 0 on the exact orbit; the Runge–Kutta step meets the conditions of order 4
 GRKit	grkit-prec/real.rs	from_mag mid_ball abs_up_mag inflate_mag endpoints	plumbing		
 GRKit	grkit-prec/real.rs	hull_b is_pos sqrt0_b round_mid	proved	mem_hull isPos_sound mem_sqrt0 round_mid	
-GRKit	grkit-prec/real.rs	exp_b sin_cos_b atan_b pi_b	proved	mem_exp reduce_ln2 mem_sinCos mem_atan mem_pi	every value in the ball, wherever the loops stop; that the whole number picked in f64 is within 1 of the right one is assumed for exp_b and sin_cos_b
+GRKit	grkit-prec/real.rs	exp_b sin_cos_b atan_b pi_b	proved	mem_exp reduce_ln2 mem_sinCos mem_atan mem_pi	every value in the ball, wherever the loops stop; that the multiple of ln 2 or π/2 picked in f64 leaves at most 1 is assumed for exp_b and sin_cos_b
 GRKit	grkit-render-gpu/lib.rs	new rays rays_cpu colour compare	unsuited		GPU preview, f32
 GRKit	grkit-render-gpu/merger.rs	preview new rays trace trace_raw colour_rays compare_frames	unsuited		GPU preview, f32
 GRKit	grkit-render-gpu/merger_view.rs	looking pixel to_normal inset focus_inset grkit sample observed tone direct_reference pack f16_bits view params	unsuited		GPU preview, f32

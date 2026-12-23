@@ -1,14 +1,14 @@
 # What the proofs cover of the numerical methods added or rewritten on the kits' unmerged branches of 2026-12-23, private functions
 # included. Counted apart from coverage.tsv, which describes the kits without them. Cells as there; each note opens with the branch,
 # claude/<name>-2026-12-23.
-SRKit	srkit-core/kepler.rs	eccentric_anomaly x_minus_sin	proved	one_shot reduce xMinusSin	kepler-one-shot: within 1e-16 of the root, relative, for every 0 ≤ e < 1 in exact arithmetic; the rounding is tested
-SRKit	srkit-core/roots.rs	newton	proved	fixed close_stops	root-search-run-out: right for every rising function with bounded slopes
+SRKit	srkit-core/kepler.rs	eccentric_anomaly x_minus_sin	proved	one_shot reduce xMinusSin	kepler-one-shot: within 1e-16 of the root, relative, for 0 ≤ e ≤ 1 and 0 < M ≤ PI (binary64's π) in exact arithmetic; reduce has the turns and the change of sign for other M; x_minus_sin's series for 0 < x ≤ 0.6; the rounding is tested
+SRKit	srkit-core/roots.rs	newton	proved	fixed close_stops	root-search-run-out: right for every rising function with slopes between positive bounds
 SRKit	srkit-core/segment.rs	cone_closed_form*2 cone_crossing	proved	ns_products timeAt_eq steered_iff one_side steered_side cone_iff_quadratic cone_disc_nonneg cone_quadratic_iff accelerated_side_unique	exact-light-delay: thrust along the motion and at any angle to it; over the reals
 SRKit	srkit-core/segment.rs	recv send	proved	steered_iff steered_side reception_strictMono emission_strictMono recv_inertial send_inertial scalar_root fixed	exact-light-delay: closed forms, and the repaired search for burns and circles; over the reals
 SRKit	srkit-core/trip.rs	light_cone_tau cone_exact cone_on_piece	proved	uv_eq piece_iff piece_disc piece_roots piece_side piece_unique coast_iff trip_inverse off_axis reception_strictMono emission_strictMono fixed	exact-light-delay: over the reals
 SRKit	srkit-gravity/moving.rs	rest_state	proved	fixed fromFrame_toFrame Sight.rest_time	root-search-run-out: over the reals; a gravity patch to SR, not GR
 SRKit	srkit-gravity/adaptive.rs	substeps one_pn kinetic post_newtonian pace	plumbing		close-passes
-SRKit	srkit-gravity/adaptive.rs	field leap	proved	on_orbit same_conic leap_back drift_drift kick_newton per_mass pair_rate	close-passes: two bodies stay exactly on their orbit, and any number of bodies step back exactly; a gravity patch to SR, not GR; over the reals
+SRKit	srkit-gravity/adaptive.rs	field leap	proved	on_orbit same_conic leap_back drift_drift kick_newton per_mass pair_rate	close-passes: two bodies stay exactly on their orbit while the clock's rate stays positive, as it always does on a bound one, and any number of bodies step back exactly; a gravity patch to SR, not GR; over the reals
 SRKit	srkit-gravity/adaptive.rs	advance	part	neville extrapolate_exact leap_back	close-passes: the extrapolation removes even powers of the substep; that the error has only those, and the choice of steps, are not proved
 SRKit	srkit-gravity/adaptive.rs	scales size	unsuited		close-passes: a heuristic measure of the error
 GRKit	grkit-prec/ell.rs	agm new	proved	certified ratio	wide-complete-integrals: K, E and the nome inside the balls claimed, wherever the loop stops
