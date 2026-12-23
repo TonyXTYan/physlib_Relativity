@@ -7,3 +7,7 @@ import PhysLibRelativity.GR
 import PhysLibRelativity.GR.SchwarzschildRadialNull
 import PhysLibRelativity.GR.SchwarzschildOrbits
 import PhysLibRelativity.GR.PhyslibSchwarzschild
+import PhysLibRelativity.Kits.ExactClock
+import PhysLibRelativity.Kits.LightCone
+import PhysLibRelativity.Kits.Integrators
+import PhysLibRelativity.Kits.RaySweep
