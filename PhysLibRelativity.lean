@@ -12,6 +12,7 @@ import PhysLibRelativity.Kits.LightCone
 import PhysLibRelativity.Kits.Integrators
 import PhysLibRelativity.Kits.RaySweep
 import PhysLibRelativity.Kits.Interval
+import PhysLibRelativity.Kits.Jacobi
 import PhysLibRelativity.Kits.Quadrature
 import PhysLibRelativity.Kits.CertifiedArrival
 import PhysLibRelativity.Kits.Balls
@@ -31,4 +32,5 @@ import PhysLibRelativity.Kits.Tensor
 import PhysLibRelativity.Kits.Roots
 import PhysLibRelativity.Kits.Carlson
 import PhysLibRelativity.Kits.CarlsonSeries
+import PhysLibRelativity.Kits.Conformal
 import PhysLibRelativity.Kits.Elliptic
