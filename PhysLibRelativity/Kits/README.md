@@ -18,9 +18,9 @@ they leave out. `python3 scripts/kit_coverage.py` counts it and checks that each
 
 | | proved | part | open | coverage | plumbing | unsuited |
 |---|---|---|---|---|---|---|
-| SRKit | 269 | 17 | 2 | 93% | 289 | 7 |
-| GRKit | 188 | 17 | 45 | 75% | 85 | 121 |
-| both | 457 | 34 | 47 | 84% | 374 | 128 |
+| SRKit | 262 | 25 | 1 | 90% | 289 | 7 |
+| GRKit | 209 | 19 | 22 | 83% | 85 | 121 |
+| both | 471 | 44 | 23 | 87% | 374 | 128 |
 
 *Proved* means that the mathematics the function computes is a theorem here, almost always over the real numbers. It
 does not mean that the Rust is verified, that a Newton loop converges, or that `f64` is accurate; the last column of
@@ -28,14 +28,11 @@ the map says which. *Part* means some of what it claims. *Unsuited* functions ar
 loops and GPU previews, where a test is the right check. Coverage is proved / (proved + part + open). The Python and
 JavaScript bindings and the GLSL are not counted: they wrap or copy these functions.
 
-Eleven of SRKit's are bracketed searches (`recv`, `send`, `reach` and their callers). For them the theorems say that the
-root is unique, that the bracket always holds it, and that a small last step means a small error (`newton_bracket`,
-`newton_stop`). That the loop ends within its fixed number of steps is *tested*, not proved, and only for
-`Trip::light_cone_tau` and circular orbits: 300 000 random cases of each, up to `1 − β = 10⁻¹⁴`, all met the light cone to rounding.
+Eleven of SRKit's are bracketed searches. `reach` always finishes (`reach_finishes`). The other ten (`newton`, `recv`,
+`send` and their callers) do not always, so they count as *part*: see Gap 4. So do GRKit's `r_at` and `disc_hit`.
 
-What is left in SRKit is its first post-Newtonian forces. In GRKit it is the theta series for `sn`, the transcendental
-functions and conversions of the wide types, double-double arithmetic, curvature contractions, series coefficients for
-weak deflection, and a few integrator loops.
+What is left in SRKit is its first post-Newtonian energy and the pieces rated *part*. In GRKit it is the theta series for
+`sn`, double-double arithmetic, curvature contractions, two weak-deflection series, and a few integrator loops.
 
 ## Ranking
 
@@ -50,7 +47,7 @@ statement sits to the code.
 | 4 | Light-delay solve under constant proper acceleration | SRKit `Hyperbolic::cone_closed_form` | against bisection | equivalence with the light cone, discriminant never negative, at most one root on each side in time | **proved** |
 | 5 | Dormand–Prince 5(4), Yoshida weights, angular momentum | GRKit `ode.rs`, SRKit `nbody.rs` | against closed forms, energy drift | a typo in a table fraction cannot hide | **proved** (order conditions; Butcher's theorem is cited) |
 | 6 | Outward rounding, Taylor remainders, the ray bracket, the tick decision | GRKit `grkit-arrival` | against `mpmath`, `m = 1` and `m = 0` only | the word "certified"; the only item where rounding itself is the claim | **proved** given IEEE 754, one gap found |
-| 6b | Ball arithmetic | GRKit `grkit-prec` | against `mpmath` | the same, for the wide types | **proved** for `+ − × ÷ √` and comparison; `ln`, `exp` and `ln 2` open |
+| 6b | Ball arithmetic | GRKit `grkit-prec` | against `mpmath` | the same, for the wide types | **proved**, with `exp`, `ln`, `sin`, `cos`, `atan`, `π` and `ln 2` |
 | 7 | Geodesic invariants: `g^{μν}p_μp_ν`, `E`, `L`, Carter's constant commute with the Hamiltonian | GRKit `geodesic.rs`, `kerr_newman.rs` | drift to tolerance | separates a wrong constant from integration error (the integrator itself conserves only linear invariants) | **proved**, the first three for any metric |
 | 8 | Collisions, contact, moving-sphere entry | SRKit `collide.rs`, `shoot.rs` | conservation to `1e-13` | first contact is the first; four-momentum exactly | **proved** |
 | 9 | Boost composition and the closed-form Wigner angle | SRKit `lorentz.rs` | against matrix products | the sign and the half-angle formula | **proved** |
@@ -117,6 +114,11 @@ bracket below the grazing ray's impact parameter, as the code does.
 product, quotient and square root holds the exact result (`mem_add` … `mem_sqrt`), and `le_i64` answers only when
 the answer is certain (`leInt_sound`). The integer square root's starting guess is a hypothesis.
 
+**`BallTools.lean`, `BallFunctions.lean`**. The same for `exp`, `ln`, `sin`, `cos`, `atan`, `π` (Machin), `√max(x, 0)`, hulls
+and widening, wherever the series' stopping tests fall (`mem_exp`, `mem_ln`, `mem_sinCos`, `mem_atan`, `mem_pi`). The kit's
+stored digits of `ln 2` are right to the last of the 130 it uses (`ln2_digits`, by exact integers in Lean's kernel).
+A hypothesis for `exp` and `sin`, `cos`: the multiple of `ln 2` or `π/2` picked in `f64` leaves at most 1.
+
 **Special relativity.** `Boost.lean`: the vector boost keeps the interval, its inverse, composition of velocities,
 centre-of-momentum frame, elastic collisions, first contact. `LightDirections.lean`: Doppler, aberration, radar, the
 lit front, as consequences of that one boost. `Spinors.lean`: `SL(2, ℂ)`, polar split, and
@@ -164,6 +166,13 @@ closed form is an antiderivative of `1/a` (`conformal_time`); horizons, last con
 inbox, last light. GRKit's splines (`C²`), Page and Thorne's disc flux from the orbits' `E` and `L` (`flux_bracket`,
 `flux_integrand`), 256-bit positions, escalation. On both branches of the patch's ray search the swept angle is monotone in the impact parameter
 (`turning_mono`, `between_mono`), which GRKit tests and its bisection relies on.
+
+**`Searches.lean`**. The bracketed Newton search: Gap 4. `reach_finishes`: the rapidity after a burn is a convex function of
+the burn time, so on `reach`'s equation `f f'` falls by 4 at every step from the right.
+
+**`Gaps.lean`**. `bl_to_ks` carries the Kerr–Newman metric from one chart to the other (`bl_to_ks_metric`); a gyroscope
+carried round a circle turns by `−2π(γ − 1)` a lap (`thomas_turns`, solving Fermi–Walker transport); the patch's bend is
+`4x + 2πx² + (32/3)x³ + O(x⁴)` (`patch_series`); fixed-point conversions, `normal_tetrad`'s legs, the `O(N²)` 1PN sums.
 
 ## The four fixes of 23 December
 
@@ -252,6 +261,42 @@ the fix. SRKit's gravity crate brackets its own solver and is not affected. SRKi
 applies while `M + e ≤ π`; beyond that, and its limit of 64 steps, is tested there, not proved here. The map still
 rates `main`.
 
+## Gap 4: the bracketed Newton search can swing for ever
+
+`srkit_core::roots::newton` takes Newton's step where it stays inside the bracket and bisects otherwise, for at most 100
+steps, and then returns the point it has. Its comment says that this "always converges". It does not: the steps can swing
+between two points on either side of the root, each inside the bracket, so that nothing is ever bisected.
+
+*Proved* ([`Searches.lean`](Searches.lean)): `never` is a function with slopes between `3/4` and `3` on which any number
+of steps ends more than 1 from the root. `slow_body`: with slopes within a factor `3/2`, so for light up to `β = 1/5`,
+every step halves the error. `repaired`: if the steps run out and the bracket that is left is bisected, the answer is
+right for every rising function with bounded slopes, and nothing changes where the search now stops by its own test.
+
+*Reproduced* with SRKit's own code at `e43cb08`, one million random events per row, counting answers more than `1e-6 d` off
+the light cone:
+
+| journey | wrong | worst |
+|---|---|---|
+| `Trip::new(10, 1.03, ∞, 0, false)`, 10 light-years at 1 g | 19 | 3.7 years |
+| the same with a return | 25 | 3.8 years |
+| 30 light-years with a return | 1 | 3.6 years |
+| 1, 4.25, 100 and 25 000 light-years | 0 | |
+
+`Trip::new(10, 1.03, ∞, 0, false)`'s `light_cone_tau(-5.228997269506897, -0.09249717334547158, 9.40446089886246, false)`
+returns `0.42019477898802426`, 3.74 years off. A circle of radius 1 at `β = 0.8669277918189535` and phase
+`2.3593740035108235` receives light sent at `t = 0` from `x = 368.00523426516156` at `368.71` by `Segment::recv`, 0.71 off;
+that is rarer, about 1 in 5 million. Steered burns fail too, rarely. No error is raised. An earlier test here, 300 000
+trips and 300 000 orbits, found none and was too small.
+
+The repair was *tried* on a scratch copy: no wrong answer left on the same events. `srkit-gravity`'s own Kepler
+solver has a guard already (it bisects unless the step at least halves).
+
+GRKit's `Path::r_at` (`grkit-render/kerr/disc.rs`) searches the same way and *fails* the same way: 56 of 25.7 million random
+rays used all 200 steps, 53 of them with the radius far off (the other three only dithered in the last digits). `a = 0.3842601081552415`, `r = 139.35287251510675`,
+`θ = 0.16101859849249062`, direction `(−0.999335898053853, −0.021823039075204366, 0.029180778372433602)`, Mino time
+`0.4979414802988556` returns `1.99`. It could show as stray pixels of a disc. Two more loops of this kind, in
+`srkit-gravity`'s `moving.rs` and `causal.rs`, were not tested.
+
 ## Smaller: two conversions round wrongly for subnormal results
 
 `grkit-prec`'s `Mag::to_f64_up` rounds to nearest, not up, when the result is subnormal. It is used in reports and tests
@@ -277,14 +322,16 @@ below one unit. Nothing in GRKit was changed.
   points each, to `7e-12` or better, most to `1e-15`. For the elliptic, Kerr, conformal, spline and disc files 30 more
   quantities were compared at 10 to 600 points each with `mpmath`: `7e-15` or better but for Ellis's bend
   (`1.7e-13`, where the kit subtracts `π`). No sampled ray had a quartic without real roots, so `mino_none` and `polar_dn`
-  rest on the proof and on reading. The rest were compared by reading.
+  rest on the proof and on reading. GRKit's `exp`, `ln`, `sin`, `cos`, `atan` and `√max(x, 0)` of a ball were checked on 5 100
+  random balls of 128, 256 and 512 bits: the ball returned held the value at every one of 151 680 points. The rest were
+  compared by reading.
 - `f64` rounding outside `grkit-arrival`, including the rounded Dormand–Prince fractions.
 - That the processor and compiler follow IEEE 754 round-to-nearest (a hypothesis, `Arith`), and that Rust's
   `f64::min`, `max` and comparisons do what the definitions say.
 - Error returns of the clock (`Overflow` at the end of the epoch range, errors from `displacement_at`).
 - The step-size control and the convergence of the integrators.
-- That Newton loops end within their fixed number of steps (see Coverage).
-- SRKit's first post-Newtonian forces and light-delayed gravity.
+- That Newton loops end within their fixed number of steps, but for `reach` (Gap 4 and Coverage).
+- That SRKit's first post-Newtonian equation is the right one, and its light-delayed gravity.
 
 ## Where these should live
 

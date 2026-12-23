@@ -38,3 +38,7 @@ import PhysLibRelativity.Kits.Carlson
 import PhysLibRelativity.Kits.CarlsonSeries
 import PhysLibRelativity.Kits.Conformal
 import PhysLibRelativity.Kits.Elliptic
+import PhysLibRelativity.Kits.Searches
+import PhysLibRelativity.Kits.Gaps
+import PhysLibRelativity.Kits.BallTools
+import PhysLibRelativity.Kits.BallFunctions
