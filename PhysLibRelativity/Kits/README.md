@@ -247,7 +247,10 @@ code at `e43cb08`, on 400 000 values of `M` spread evenly in `log M` over `(1e-7
 
 *Proved*: that root is unique (`eccentric_anomaly_unique`), and Newton's method started at or above it within `[0, π]`,
 say at `min(M + e, π)`, only ever moves down towards it (`newton_from_above`). *Inferred*: that start, or a bracket, is
-the fix. SRKit's gravity crate brackets its own solver and is not affected. Nothing in SRKit was changed.
+the fix. SRKit's gravity crate brackets its own solver and is not affected. SRKit's branch
+`claude/kepler-high-eccentricity-2026-12-23` (unmerged) holds every step in `[M − e, M + e]`. From there `newton_from_above`
+applies while `M + e ≤ π`; beyond that, and its limit of 64 steps, is tested there, not proved here. The map still
+rates `main`.
 
 ## Smaller: two conversions round wrongly for subnormal results
 
