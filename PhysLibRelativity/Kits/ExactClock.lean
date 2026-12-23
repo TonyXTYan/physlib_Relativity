@@ -600,6 +600,17 @@ theorem arrived_mono_of_speed {E : Type*} [SeminormedAddCommGroup E] {x X : ℕ 
   have h2 := norm_add_le (X (k + 1) - x (k + 1)) (x (k + 1) - x k)
   linarith [hx k, hround k, hround (k + 1)]
 
+/-- **The same condition far from the origin**, where binary64 positions are themselves spaced `s` grid steps
+apart. Each axis is then off by up to half a grid step for the snap to the grid and half a spacing for the
+position before it, `ρ = (√3/2)(1 + s)`, and the margin a receiver needs grows to `1 − β ≥ √3 (1 + s)/L`. A
+metre grid has `s = 1` from `2⁵² m`, about half a light-year. -/
+theorem arrived_mono_far {E : Type*} [SeminormedAddCommGroup E] {x p X : ℕ → E} {L β s : ℝ}
+    (hx : ∀ n, ‖x (n + 1) - x n‖ ≤ β * L) (hp : ∀ n, ‖p n - x n‖ ≤ √3 / 2 * s) (hX : ∀ n, ‖X n - p n‖ ≤ √3 / 2)
+    (margin : √3 * (1 + s) ≤ (1 - β) * L) {n : ℕ} (h : ‖X n‖ ≤ L * n) : ‖X (n + 1)‖ ≤ L * (n + 1 : ℕ) := by
+  refine arrived_mono_of_speed (ρ := √3 / 2 * (1 + s)) hx (fun k => ?_) (by linarith) h
+  have := norm_sub_le_norm_sub_add_norm_sub (X k) (p k) (x k)
+  linarith [hp k, hX k]
+
 /-! ### A receiver slower than light for which it fails
 
 Nanosecond ticks, millimetre grid: `s = c g = 299792458000`, `f = 10⁹`, so light covers `299.792458`
