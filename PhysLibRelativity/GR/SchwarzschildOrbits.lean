@@ -30,7 +30,7 @@ solved here.
   `E² = (r − 2M)²/(r(r − 3M))`; `kepler` — `Ω² = (dφ/dt)² = M/r³` exactly;
   `d2Veff_circular`, `stable_iff` — `V'' = 2M(r − 6M)/(r³(r − 3M))`, so circular orbits are
   stable iff `r > 6M` (**ISCO at `6M`**); `isco_L2`, `isco_E2` — at the ISCO `L² = 12M²`,
-  `E² = 8/9`.
+  `E² = 8/9`; `marginally_bound` — at `r = 4M`, `E² = 1`.
 -/
 
 namespace PhysLibRelativity.GR
@@ -219,5 +219,10 @@ lemma isco_E2 (hM : 0 < M) : (6 * M - 2 * M) ^ 2 / (6 * M * (6 * M - 3 * M)) = 8
   have : M ≠ 0 := hM.ne'
   field_simp
   ring
+
+/-- **The marginally bound orbit**: at `r = 4M` the circular orbit's energy is its rest energy. -/
+theorem marginally_bound {M : ℝ} (hM : 0 < M) {L : ℝ} (hL : L ^ 2 = M * (4 * M) ^ 2 / (4 * M - 3 * M)) :
+    Veff M L (4 * M) = 1 := by
+  rw [Veff_circular hM (by linarith) hL]; field_simp; ring
 
 end PhysLibRelativity.GR
