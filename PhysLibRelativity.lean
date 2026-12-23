@@ -29,3 +29,6 @@ import PhysLibRelativity.Kits.Expanding
 import PhysLibRelativity.Kits.NBody
 import PhysLibRelativity.Kits.Tensor
 import PhysLibRelativity.Kits.Roots
+import PhysLibRelativity.Kits.Carlson
+import PhysLibRelativity.Kits.CarlsonSeries
+import PhysLibRelativity.Kits.Elliptic
