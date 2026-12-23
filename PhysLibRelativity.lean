@@ -13,6 +13,7 @@ import PhysLibRelativity.Kits.Integrators
 import PhysLibRelativity.Kits.RaySweep
 import PhysLibRelativity.Kits.Interval
 import PhysLibRelativity.Kits.Jacobi
+import PhysLibRelativity.Kits.KerrRays
 import PhysLibRelativity.Kits.Quadrature
 import PhysLibRelativity.Kits.CertifiedArrival
 import PhysLibRelativity.Kits.Balls
