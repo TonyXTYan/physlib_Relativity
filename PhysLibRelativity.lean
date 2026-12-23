@@ -27,6 +27,8 @@ import PhysLibRelativity.Kits.Kepler
 import PhysLibRelativity.Kits.Spinors
 import PhysLibRelativity.Kits.Kerr
 import PhysLibRelativity.Kits.Statics
+import PhysLibRelativity.Kits.Tables
+import PhysLibRelativity.Kits.Views
 import PhysLibRelativity.Kits.Expanding
 import PhysLibRelativity.Kits.NBody
 import PhysLibRelativity.Kits.Tensor
