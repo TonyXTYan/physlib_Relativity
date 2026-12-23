@@ -95,6 +95,26 @@ def ev (l : List ℤ) (x : ℝ) : ℝ := l.foldr (fun c r => c + x * r) 0
 @[simp] lemma ev_nil (x : ℝ) : ev [] x = 0 := rfl
 @[simp] lemma ev_cons (c : ℤ) (l : List ℤ) (x : ℝ) : ev (c :: l) x = c + x * ev l x := rfl
 
+/-- `k z`, `k l`, `k p`, with the numbers worked out first: the kernel is lazy, and would work them out again at each use. -/
+def lit {α : Sort*} (z : ℤ) (k : ℤ → α) : α := match z with
+  | .ofNat 0 => k 0
+  | .ofNat (n + 1) => k (.ofNat (n + 1))
+  | .negSucc 0 => k (-1)
+  | .negSucc (n + 1) => k (.negSucc (n + 1))
+def lits {α : Sort*} : List ℤ → (List ℤ → α) → α
+  | [], k => k []
+  | a :: l, k => lit a fun a => lits l fun l => k (a :: l)
+def lits2 {α : Sort*} : List (List ℤ) → (List (List ℤ) → α) → α
+  | [], k => k []
+  | a :: l, k => lits a fun a => lits2 l fun l => k (a :: l)
+lemma lit_eq {α : Sort*} (z : ℤ) (k : ℤ → α) : lit z k = k z := by unfold lit; split <;> rfl
+lemma lits_eq {α : Sort*} : ∀ (l : List ℤ) (k : List ℤ → α), lits l k = k l
+  | [], _ => rfl
+  | a :: l, k => by rw [lits, lit_eq, lits_eq l]
+lemma lits2_eq {α : Sort*} : ∀ (l : List (List ℤ)) (k : List (List ℤ) → α), lits2 l k = k l
+  | [], _ => rfl
+  | a :: l, k => by rw [lits2, lits_eq, lits2_eq l]
+
 def add : List ℤ → List ℤ → List ℤ
   | [], m => m
   | l, [] => l
@@ -107,7 +127,7 @@ def mul : List ℤ → List ℤ → List ℤ
 def comp (a b c : ℤ) : ℕ → List ℤ → List ℤ
   | _, [] => []
   | 0, h :: _ => [h]
-  | n + 1, h :: t => let r := comp a b c n t; add [h * c ^ (n + 1)] (add (smul a r) (0 :: smul b r))
+  | n + 1, h :: t => lits (comp a b c n t) fun r => add [h * c ^ (n + 1)] (add (smul a r) (0 :: smul b r))
 
 lemma ev_add : ∀ (l m : List ℤ) (x : ℝ), ev (add l m) x = ev l x + ev m x
   | [], m, x => by simp [add]
@@ -128,7 +148,7 @@ lemma ev_comp {a b c : ℤ} (hc : (c : ℝ) ≠ 0) (u : ℝ) : ∀ (n : ℕ) (l 
     have : t = [] := List.eq_nil_of_length_eq_zero (by simpa using hl)
     simp [comp, this]
   | n + 1, h :: t, hl => by
-    rw [comp]
+    rw [comp, lits_eq]
     simp only [ev_add, ev_cons, ev_smul, ev_nil]
     rw [ev_comp hc u n t (by simpa using hl)]
     push_cast; field_simp; ring
@@ -147,11 +167,6 @@ def smul2 (c : List ℤ) (p : List (List ℤ)) : List (List ℤ) := p.map (mul c
 def mul2 : List (List ℤ) → List (List ℤ) → List (List ℤ)
   | [], _ => []
   | a :: l, m => add2 (smul2 a m) ([] :: mul2 l m)
-def compY (a b c : ℤ) : ℕ → List (List ℤ) → List (List ℤ)
-  | _, [] => []
-  | 0, h :: _ => [h]
-  | n + 1, h :: t => let r := compY a b c n t; add2 [smul (c ^ (n + 1)) h] (add2 (r.map (smul a)) ([] :: r.map (smul b)))
-
 lemma ev2_add : ∀ (l m : List (List ℤ)) (x y : ℝ), ev2 (add2 l m) x y = ev2 l x y + ev2 m x y
   | [], m, x, y => by simp [add2]
   | a :: l, [], x, y => by simp [add2]
@@ -160,25 +175,10 @@ lemma ev2_smul (c : List ℤ) (p : List (List ℤ)) (x y : ℝ) : ev2 (smul2 c p
   induction p with
   | nil => simp [smul2]
   | cons a l ih => rw [show smul2 c (a :: l) = mul c a :: smul2 c l from rfl, ev2_cons, ih, ev2_cons, ev_mul]; ring
-lemma ev2_map (c : ℤ) (p : List (List ℤ)) (x y : ℝ) : ev2 (p.map (smul c)) x y = c * ev2 p x y := by
-  induction p with
-  | nil => simp
-  | cons a l ih => rw [List.map_cons, ev2_cons, ih, ev2_cons, ev_smul]; ring
 lemma ev2_mul (l m : List (List ℤ)) (x y : ℝ) : ev2 (mul2 l m) x y = ev2 l x y * ev2 m x y := by
   induction l with
   | nil => simp [mul2]
   | cons a l ih => rw [mul2, ev2_add, ev2_smul, ev2_cons, ih, ev2_cons]; simp; ring
-lemma ev2_compY {a b c : ℤ} (hc : (c : ℝ) ≠ 0) (x u : ℝ) : ∀ (n : ℕ) (p : List (List ℤ)), p.length ≤ n + 1 →
-    ev2 (compY a b c n p) x u = c ^ n * ev2 p x ((a + b * u) / c)
-  | n, [], _ => by simp [compY]
-  | 0, h :: t, hl => by
-    have : t = [] := List.eq_nil_of_length_eq_zero (by simpa using hl)
-    simp [compY, this]
-  | n + 1, h :: t, hl => by
-    rw [compY]
-    simp only [ev2_add, ev2_cons, ev2_map, ev2_nil, ev_smul, ev_nil]
-    rw [ev2_compY hc x u n t (by simpa using hl)]
-    push_cast; field_simp; ring
 def compX (a b c : ℤ) (n : ℕ) (p : List (List ℤ)) : List (List ℤ) := p.map (comp a b c n)
 lemma ev2_compX {a b c : ℤ} (hc : (c : ℝ) ≠ 0) (u y : ℝ) (n : ℕ) (p : List (List ℤ)) (hp : ∀ l ∈ p, l.length ≤ n + 1) :
     ev2 (compX a b c n p) u y = c ^ n * ev2 p ((a + b * u) / c) y := by
@@ -229,12 +229,71 @@ lemma fine_sound {x y : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) (k0 : 0 ≤ y) (k1 : 
     obtain ⟨b1, b2⟩ := low2_le h0 h1 k0 k1 p
     rw [ev2_cons, ev_cons]; nlinarith
 
+/-- `2ⁿ l(u/2)` -/
+def halve : ℕ → List ℤ → List ℤ
+  | _, [] => []
+  | n, c :: l => c * 2 ^ n :: halve (n - 1) l
+/-- `h + (1 + u) r`, one addition to a coefficient -/
+def step (h : ℤ) : List ℤ → List ℤ
+  | [] => [h]
+  | a :: r => (h + a) :: step a r
+/-- `l(1 + u)` -/
+def shift : List ℤ → List ℤ
+  | [] => []
+  | h :: t => step h (shift t)
+def halveY : ℕ → List (List ℤ) → List (List ℤ)
+  | _, [] => []
+  | n, c :: l => smul (2 ^ n) c :: halveY (n - 1) l
+def stepY (h : List ℤ) : List (List ℤ) → List (List ℤ)
+  | [] => [h]
+  | a :: r => add h a :: stepY a r
+def shiftY : List (List ℤ) → List (List ℤ)
+  | [] => []
+  | h :: t => stepY h (shiftY t)
+
+lemma ev_halve (u : ℝ) : ∀ (n : ℕ) (l : List ℤ), l.length ≤ n + 1 → ev (halve n l) u = 2 ^ n * ev l (u / 2)
+  | n, [], _ => by simp [halve]
+  | 0, h :: t, hl => by
+    have : t = [] := List.eq_nil_of_length_eq_zero (by simpa using hl)
+    simp [halve, this]
+  | n + 1, h :: t, hl => by
+    rw [halve, ev_cons, ev_cons, Nat.add_sub_cancel, ev_halve u n t (by simpa using hl)]; push_cast; ring
+lemma ev_step (u : ℝ) : ∀ (r : List ℤ) (h : ℤ), ev (step h r) u = h + (1 + u) * ev r u
+  | [], h => by simp [step]
+  | a :: r, h => by rw [step, ev_cons, ev_step u r a, ev_cons]; push_cast; ring
+lemma ev_shift (u : ℝ) : ∀ l : List ℤ, ev (shift l) u = ev l (1 + u)
+  | [] => rfl
+  | h :: t => by rw [shift, ev_step, ev_shift u t, ev_cons]
+lemma ev2_halveX (u y : ℝ) (n : ℕ) (p : List (List ℤ)) (hp : ∀ l ∈ p, l.length ≤ n + 1) :
+    ev2 (p.map (halve n)) u y = 2 ^ n * ev2 p (u / 2) y := by
+  induction p with
+  | nil => simp
+  | cons l p ih =>
+    rw [List.map_cons, ev2_cons, ev2_cons, ih fun l hl => hp l (List.mem_cons_of_mem _ hl), ev_halve u n l (hp l List.mem_cons_self)]; ring
+lemma ev2_shiftX (u y : ℝ) (p : List (List ℤ)) : ev2 (p.map shift) u y = ev2 p (1 + u) y := by
+  induction p with
+  | nil => rfl
+  | cons l p ih => rw [List.map_cons, ev2_cons, ev2_cons, ih, ev_shift]
+lemma ev2_halveY (x u : ℝ) : ∀ (n : ℕ) (l : List (List ℤ)), l.length ≤ n + 1 → ev2 (halveY n l) x u = 2 ^ n * ev2 l x (u / 2)
+  | n, [], _ => by simp [halveY]
+  | 0, h :: t, hl => by
+    have : t = [] := List.eq_nil_of_length_eq_zero (by simpa using hl)
+    simp [halveY, this, ev_smul]
+  | n + 1, h :: t, hl => by
+    rw [halveY, ev2_cons, ev2_cons, Nat.add_sub_cancel, ev2_halveY x u n t (by simpa using hl), ev_smul]; push_cast; ring
+lemma ev2_stepY (x u : ℝ) : ∀ (r : List (List ℤ)) (h : List ℤ), ev2 (stepY h r) x u = ev h x + (1 + u) * ev2 r x u
+  | [], h => by simp [stepY]
+  | a :: r, h => by rw [stepY, ev2_cons, ev2_stepY x u r a, ev2_cons, ev_add]; ring
+lemma ev2_shiftY (x u : ℝ) : ∀ l : List (List ℤ), ev2 (shiftY l) x u = ev2 l x (1 + u)
+  | [] => rfl
+  | h :: t => by rw [shiftY, ev2_stepY, ev2_shiftY x u t, ev2_cons]
+
 /-- `n` and `m` are the degrees in `x` and `y`. Every third cut is across `y`. -/
 def check (n m : ℕ) : ℕ → List (List ℤ) → Bool
   | 0, p => fine p
-  | k + 1, p => fine p || if k % 3 = 0
-      then check n m k (compY 0 1 2 m p) && check n m k (compY 1 1 2 m p)
-      else check n m k (compX 0 1 2 n p) && check n m k (compX 1 1 2 n p)
+  | k + 1, p => lits2 p fun p => fine p || if k % 3 = 0
+      then lits2 (halveY m p) fun p => check n m k p && check n m k (shiftY p)
+      else lits2 (p.map (halve n)) fun p => check n m k p && check n m k (p.map shift)
 
 def small (n m : ℕ) (p : List (List ℤ)) : Prop := p.length ≤ m + 1 ∧ ∀ l ∈ p, l.length ≤ n + 1
 
@@ -245,65 +304,74 @@ lemma length_add : ∀ (l m : List ℤ), (add l m).length = max l.length m.lengt
 lemma length_comp (a b c : ℤ) : ∀ (n : ℕ) (l : List ℤ), (comp a b c n l).length ≤ n + 1
   | n, [] => by simp [comp]
   | 0, h :: t => by simp [comp]
-  | n + 1, h :: t => by have := length_comp a b c n t; simp [comp, length_add, smul]; omega
-lemma mem_add2 {n : ℕ} : ∀ (l m : List (List ℤ)), (∀ a ∈ l, a.length ≤ n) → (∀ a ∈ m, a.length ≤ n) → ∀ a ∈ add2 l m, a.length ≤ n
-  | [], m, _, h, a, ha => by rw [add2] at ha; exact h a ha
-  | b :: l, [], h, _, a, ha => h a (by simpa [add2] using ha)
-  | b :: l, c :: m, h, k, a, ha => by
-    rw [add2, List.mem_cons] at ha
-    rcases ha with rfl | ha
-    · rw [length_add]; exact max_le (h b List.mem_cons_self) (k c List.mem_cons_self)
-    · exact mem_add2 l m (fun a ha => h a (List.mem_cons_of_mem _ ha)) (fun a ha => k a (List.mem_cons_of_mem _ ha)) a ha
-lemma length_add2 : ∀ (l m : List (List ℤ)), (add2 l m).length = max l.length m.length
-  | [], m => by simp [add2]
-  | a :: l, [] => by simp [add2]
-  | a :: l, b :: m => by simp [add2, length_add2 l m]
+  | n + 1, h :: t => by have := length_comp a b c n t; simp [comp, lits_eq, length_add, smul]; omega
 lemma small_compX {a b c : ℤ} {n m : ℕ} {p : List (List ℤ)} (h : small n m p) : small n m (compX a b c n p) :=
   ⟨by simpa [compX] using h.1, fun l hl => by
     obtain ⟨l', _, rfl⟩ := List.mem_map.mp hl; exact length_comp _ _ _ _ _⟩
-lemma small_compY {a b c : ℤ} {n : ℕ} : ∀ (m : ℕ) (p : List (List ℤ)), (∀ l ∈ p, l.length ≤ n + 1) → small n m (compY a b c m p)
-  | m, [], _ => by simp [compY, small]
-  | 0, h :: t, hp => by simpa [compY, small] using hp h List.mem_cons_self
-  | m + 1, h :: t, hp => by
-    obtain ⟨r1, r2⟩ := small_compY (a := a) (b := b) (c := c) m t fun l hl => hp l (List.mem_cons_of_mem _ hl)
-    have hm : ∀ c : ℤ, ∀ l ∈ (compY a b c m t).map (smul c), True := fun _ _ _ => trivial
-    have key : ∀ d : ℤ, ∀ l ∈ (compY a b c m t).map (smul d), l.length ≤ n + 1 := fun d l hl => by
-      obtain ⟨l', h', rfl⟩ := List.mem_map.mp hl; simpa [smul] using r2 l' h'
-    refine ⟨by simp [compY, length_add2]; omega, ?_⟩
-    rw [compY]
-    refine mem_add2 _ _ ?_ (mem_add2 _ _ (key a) ?_)
-    · intro l hl; rw [List.mem_singleton] at hl; subst hl; simpa [smul] using hp h List.mem_cons_self
-    · intro l hl; rcases List.mem_cons.mp hl with rfl | hl
-      · simp
-      · exact key b l hl
+lemma length_halve : ∀ (n : ℕ) (l : List ℤ), (halve n l).length = l.length
+  | _, [] => rfl
+  | n, c :: l => by simp [halve, length_halve (n - 1) l]
+lemma length_step : ∀ (r : List ℤ) (h : ℤ), (step h r).length = r.length + 1
+  | [], _ => rfl
+  | a :: r, h => by simp [step, length_step r a]
+lemma length_shift : ∀ l : List ℤ, (shift l).length = l.length
+  | [] => rfl
+  | h :: t => by simp [shift, length_step, length_shift t]
+lemma small_map {n m : ℕ} {p : List (List ℤ)} {f : List ℤ → List ℤ} (hf : ∀ l, (f l).length = l.length) (h : small n m p) :
+    small n m (p.map f) :=
+  ⟨by simpa using h.1, fun l hl => by obtain ⟨l', h', rfl⟩ := List.mem_map.mp hl; rw [hf]; exact h.2 l' h'⟩
+lemma halveY_small {n : ℕ} : ∀ (m : ℕ) (p : List (List ℤ)), (∀ l ∈ p, l.length ≤ n) → (halveY m p).length = p.length ∧ ∀ l ∈ halveY m p, l.length ≤ n
+  | _, [], _ => by simp [halveY]
+  | m, c :: p, h => by
+    obtain ⟨a, b⟩ := halveY_small (m - 1) p fun l hl => h l (List.mem_cons_of_mem _ hl)
+    refine ⟨by simp [halveY, a], fun l hl => ?_⟩
+    rw [halveY, List.mem_cons] at hl
+    rcases hl with rfl | hl
+    · simpa [smul] using h c List.mem_cons_self
+    · exact b l hl
+lemma stepY_small {n : ℕ} : ∀ (r : List (List ℤ)) (h : List ℤ), h.length ≤ n → (∀ l ∈ r, l.length ≤ n) →
+    (stepY h r).length = r.length + 1 ∧ ∀ l ∈ stepY h r, l.length ≤ n
+  | [], h, hh, _ => by simpa [stepY] using hh
+  | a :: r, h, hh, hr => by
+    have ha := hr a List.mem_cons_self
+    obtain ⟨p, q⟩ := stepY_small r a ha fun l hl => hr l (List.mem_cons_of_mem _ hl)
+    refine ⟨by simp [stepY, p], fun l hl => ?_⟩
+    rw [stepY, List.mem_cons] at hl
+    rcases hl with rfl | hl
+    · rw [length_add]; exact max_le hh ha
+    · exact q l hl
+lemma shiftY_small {n : ℕ} : ∀ p : List (List ℤ), (∀ l ∈ p, l.length ≤ n) → (shiftY p).length = p.length ∧ ∀ l ∈ shiftY p, l.length ≤ n
+  | [], _ => by simp [shiftY]
+  | c :: p, h => by
+    obtain ⟨a, b⟩ := shiftY_small p fun l hl => h l (List.mem_cons_of_mem _ hl)
+    obtain ⟨a', b'⟩ := stepY_small _ c (h c List.mem_cons_self) b
+    exact ⟨by rw [shiftY, a', a]; rfl, b'⟩
 
 theorem check_sound {n m : ℕ} : ∀ (k : ℕ) (p : List (List ℤ)), small n m p → check n m k p = true →
     ∀ x y : ℝ, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → 0 ≤ ev2 p x y
   | 0, p, _, h, x, y, h0, h1, k0, k1 => fine_sound h0 h1 k0 k1 h
   | k + 1, p, hp, h, x, y, h0, h1, k0, k1 => by
-    rw [check, Bool.or_eq_true] at h
+    rw [check, lits2_eq, Bool.or_eq_true] at h
     rcases h with h | h
     · exact fine_sound h0 h1 k0 k1 h
     split_ifs at h with hk
-    · rw [Bool.and_eq_true] at h
+    · rw [lits2_eq, Bool.and_eq_true] at h
+      obtain ⟨a, b⟩ := halveY_small m p hp.2
+      have hs : small n m (halveY m p) := ⟨by rw [a]; exact hp.1, b⟩
+      refine nonneg_of_mul_nonneg_right (a := (2 : ℝ) ^ m) ?_ (by positivity)
       rcases le_total y (1 / 2) with hy | hy
-      · have := check_sound k _ (small_compY m p hp.2) h.1 x (2 * y) h0 h1 (by linarith) (by linarith)
-        rw [ev2_compY (by norm_num) _ _ _ _ hp.1] at this
-        have e : (((0 : ℤ) : ℝ) + ((1 : ℤ) : ℝ) * (2 * y)) / ((2 : ℤ) : ℝ) = y := by push_cast; ring
-        rw [e] at this; exact nonneg_of_mul_nonneg_right this (by positivity)
-      · have := check_sound k _ (small_compY m p hp.2) h.2 x (2 * y - 1) h0 h1 (by linarith) (by linarith)
-        rw [ev2_compY (by norm_num) _ _ _ _ hp.1] at this
-        have e : (((1 : ℤ) : ℝ) + ((1 : ℤ) : ℝ) * (2 * y - 1)) / ((2 : ℤ) : ℝ) = y := by push_cast; ring
-        rw [e] at this; exact nonneg_of_mul_nonneg_right this (by positivity)
-    · rw [Bool.and_eq_true] at h
+      · have := check_sound k _ hs h.1 x (2 * y) h0 h1 (by linarith) (by linarith)
+        rwa [ev2_halveY _ _ _ _ hp.1, show 2 * y / 2 = y by ring] at this
+      · obtain ⟨a', b'⟩ := shiftY_small _ b
+        have := check_sound k _ ⟨by rw [a']; exact hs.1, b'⟩ h.2 x (2 * y - 1) h0 h1 (by linarith) (by linarith)
+        rwa [ev2_shiftY, ev2_halveY _ _ _ _ hp.1, show (1 + (2 * y - 1)) / 2 = y by ring] at this
+    · rw [lits2_eq, Bool.and_eq_true] at h
+      have hs : small n m (p.map (halve n)) := small_map (length_halve n) hp
+      refine nonneg_of_mul_nonneg_right (a := (2 : ℝ) ^ n) ?_ (by positivity)
       rcases le_total x (1 / 2) with hy | hy
-      · have := check_sound k _ (small_compX hp) h.1 (2 * x) y (by linarith) (by linarith) k0 k1
-        rw [ev2_compX (by norm_num) _ _ _ _ hp.2] at this
-        have e : (((0 : ℤ) : ℝ) + ((1 : ℤ) : ℝ) * (2 * x)) / ((2 : ℤ) : ℝ) = x := by push_cast; ring
-        rw [e] at this; exact nonneg_of_mul_nonneg_right this (by positivity)
-      · have := check_sound k _ (small_compX hp) h.2 (2 * x - 1) y (by linarith) (by linarith) k0 k1
-        rw [ev2_compX (by norm_num) _ _ _ _ hp.2] at this
-        have e : (((1 : ℤ) : ℝ) + ((1 : ℤ) : ℝ) * (2 * x - 1)) / ((2 : ℤ) : ℝ) = x := by push_cast; ring
-        rw [e] at this; exact nonneg_of_mul_nonneg_right this (by positivity)
+      · have := check_sound k _ hs h.1 (2 * x) y (by linarith) (by linarith) k0 k1
+        rwa [ev2_halveX _ _ _ _ hp.2, show 2 * x / 2 = x by ring] at this
+      · have := check_sound k _ (small_map length_shift hs) h.2 (2 * x - 1) y (by linarith) (by linarith) k0 k1
+        rwa [ev2_shiftX, ev2_halveX _ _ _ _ hp.2, show (1 + (2 * x - 1)) / 2 = x by ring] at this
 
 end PhysLibRelativity.Kits.PolyCheck
