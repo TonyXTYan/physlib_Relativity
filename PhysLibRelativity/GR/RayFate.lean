@@ -1,24 +1,21 @@
 /-
 Copyright (c) 2026 Tony Yan. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import PhysLibRelativity.GR.SchwarzschildOrbits
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Where a light ray ends up (`grkit-schwarzschild`, `launch`)
-
-With branch `claude/launch-inside-photon-sphere-2026-12-23`, which added starts inside `r = 3m`.
+# Where a light ray in the Schwarzschild exterior ends up
 
 A ray of energy `E` and angular momentum `L` obeys `r̈ = −V'(r)/2`, `V = (1 − 2m/r) L²/r²`, and `ṙ² = E² − V`.
 The barrier `V` peaks at `r = 3m` with height `L²/27m²`, so everything turns on whether `b² = L²/E²` is below or
 above `27 m²`, and on which side of the peak the ray starts. The theorems follow the ray in time; they do not
-only look at the potential.
+only look at the potential. GRKit's `Schwarzschild::launch` decides by the same cases.
 -/
 
-namespace PhysLibRelativity.Kits.RayFate
+namespace PhysLibRelativity.GR.RayFate
 
-open Real Set PhysLibRelativity.GR
+open Real Set
 
 /-- A ray for affine parameter `l ≥ 0`: the second-order equation, and the energy at the start. -/
 structure Ray (M L E : ℝ) (r v : ℝ → ℝ) : Prop where
@@ -259,4 +256,4 @@ theorem escape_cone {M r s : ℝ} (hM : 0 < M) (hr : 2 * M < r) (hs : 0 ≤ s) :
   rw [show 27 * M ^ 2 = (√27 * M) ^ 2 by rw [mul_pow, sq_sqrt (by norm_num)],
     sq_lt_sq₀ (by positivity) (by positivity), div_lt_iff₀ hw, lt_div_iff₀ h0, mul_comm r s]
 
-end PhysLibRelativity.Kits.RayFate
+end PhysLibRelativity.GR.RayFate
