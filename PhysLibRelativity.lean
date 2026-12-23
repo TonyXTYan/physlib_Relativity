@@ -45,3 +45,13 @@ import PhysLibRelativity.Kits.BallFunctions
 import PhysLibRelativity.Kits.Sight
 import PhysLibRelativity.Kits.Theta
 import PhysLibRelativity.Kits.KerrStep
+import PhysLibRelativity.Kits.Mean
+import PhysLibRelativity.Kits.PolyCheck
+import PhysLibRelativity.Kits.KeplerSigns
+import PhysLibRelativity.Kits.KeplerOneShot
+import PhysLibRelativity.Kits.LightDelay
+import PhysLibRelativity.Kits.SearchFix
+import PhysLibRelativity.Kits.ClosePass
+import PhysLibRelativity.Kits.Radius
+import PhysLibRelativity.Kits.Images
+import PhysLibRelativity.Kits.Subnormal

@@ -3,6 +3,7 @@ Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import PhysLibRelativity.Kits.Theta
+import Mathlib.Analysis.Calculus.LogDeriv
 
 /-!
 # The radius at a disc crossing, and Jacobi's functions without arcsines (GRKit `grkit-render/kerr`, branches
@@ -15,7 +16,7 @@ shown to obey `(dr/dτ)² = R(r)`, `R` the product over the roots, and to start 
 * `two`: two real roots and a pair, from the larger real one;
 * `none`: two pairs, from infinity (`none_start`).
 
-`correction_order`: the second-derivative estimate that decides whether the one Newton step after it is the last.
+`correction_order`: the second-derivative estimate that decides whether the one Newton step after it is the last, with `R′/R` from the roots (`log_deriv`).
 
 `Jac::sncndn_red` climbs the levels of the arithmetic–geometric mean with divisions only (Bulirsch 1965): `level` is one level, `sn_from_cs` the end.
 -/
@@ -180,6 +181,26 @@ theorem correction_order {R R' : ℝ → ℝ} {x : ℝ} (hx : 0 < x) (hR : HasDe
   generalize R r = P at *; generalize R' r = P' at *
   generalize √P = Q at *
   rw [← q2]; push_cast; field_simp; ring
+
+/-- `sqrt_r`: `R′/R` from the roots, real ones `x i` and pairs `p j ± i q j` -/
+theorem log_deriv {ι κ : Type*} (S : Finset ι) (T : Finset κ) (x : ι → ℝ) (p q : κ → ℝ) {r : ℝ} (hx : ∀ i ∈ S, r - x i ≠ 0)
+    (hq : ∀ j ∈ T, (r - p j) ^ 2 + q j ^ 2 ≠ 0) :
+    logDeriv (fun r => (∏ i ∈ S, (r - x i)) * ∏ j ∈ T, ((r - p j) ^ 2 + q j ^ 2)) r =
+      ∑ i ∈ S, 1 / (r - x i) + ∑ j ∈ T, 2 * (r - p j) / ((r - p j) ^ 2 + q j ^ 2) := by
+  have d1 : ∀ i, HasDerivAt (fun r => r - x i) 1 r := fun i => (hasDerivAt_id' r).sub_const _
+  have d2 : ∀ j, HasDerivAt (fun r => (r - p j) ^ 2 + q j ^ 2) (2 * (r - p j)) r := fun j =>
+    ((((hasDerivAt_id' r).sub_const (p j)).fun_pow 2).add_const _).congr_deriv (by push_cast; ring)
+  have e1 := logDeriv_prod (s := S) (f := fun i r => r - x i) (x := r) hx fun i _ => (d1 i).differentiableAt
+  have e2 := logDeriv_prod (s := T) (f := fun j r => (r - p j) ^ 2 + q j ^ 2) (x := r) hq fun j _ => (d2 j).differentiableAt
+  have f1 : (∏ i ∈ S, fun r => r - x i) = fun r => ∏ i ∈ S, (r - x i) := by ext; simp
+  have f2 : (∏ j ∈ T, fun r => (r - p j) ^ 2 + q j ^ 2) = fun r => ∏ j ∈ T, ((r - p j) ^ 2 + q j ^ 2) := by ext; simp
+  rw [f1] at e1; rw [f2] at e2
+  refine (logDeriv_mul r (Finset.prod_ne_zero_iff.mpr hx) (Finset.prod_ne_zero_iff.mpr hq)
+    (DifferentiableAt.fun_finsetProd fun i _ => (d1 i).differentiableAt) (DifferentiableAt.fun_finsetProd fun j _ => (d2 j).differentiableAt)).trans ?_
+  rw [e1, e2]
+  congr 1
+  · exact Finset.sum_congr rfl fun i _ => by rw [logDeriv_apply, (d1 i).deriv]
+  · exact Finset.sum_congr rfl fun j _ => by rw [logDeriv_apply, (d2 j).deriv]
 
 /-! ### Jacobi's functions from the top of the mean down -/
 

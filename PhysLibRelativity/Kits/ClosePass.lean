@@ -16,6 +16,7 @@ import Mathlib.LinearAlgebra.Lagrange
   vector exactly, so by `Kepler.conic` each point lies on the true orbit; only the time is in error.
 * `leap_back`: the step as the code writes it for any number of bodies, with the massless bodies' `W` and the 1PN auxiliary
   velocity, is undone by a step of `−h`. That symmetry is why its error has only even powers of the substep.
+* `pair_rate`: the rate given to `W` is that of `Ω`.
 * `neville`, `extrapolate_exact`: the extrapolation formula, and that it removes those powers.
 
 That the error of a symmetric scheme does run in even powers (Gragg), and the step-size control, are not proved here.
@@ -188,6 +189,25 @@ lemma kick_back (h : ℝ) (y : State E) : kick F (-h) (kick F h y) = y := by
 /-- **The step is symmetric**: one of `−h` takes it back exactly, whatever the forces. -/
 theorem leap_back (h : ℝ) (y : State E) : leap F (-h) (leap F h y) = y := by
   unfold leap; rw [neg_div, drift_back, kick_back, drift_back]
+
+/-- `field`: the rate of one softened pair's term `L/r` of `Ω` is `vᵢ·gᵢ + vⱼ·gⱼ` with the `gᵢ = −gⱼ` that the code adds up, so `W`, which
+is given that rate, stays equal to `Ω` on the true path. -/
+theorem pair_rate {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {x y : ℝ → V} {vx vy : V} {t ε L : ℝ}
+    (hx : HasDerivAt x vx t) (hy : HasDerivAt y vy t) (h0 : 0 < ‖y t - x t‖ ^ 2 + ε ^ 2) :
+    let r := √(‖y t - x t‖ ^ 2 + ε ^ 2)
+    let g := (L * (1 / r / r ^ 2)) • (y t - x t)
+    HasDerivAt (fun t => L * (1 / √(‖y t - x t‖ ^ 2 + ε ^ 2))) (inner ℝ vx g + inner ℝ vy (-g)) t := by
+  intro r g
+  have hr : 0 < r := Real.sqrt_pos.mpr h0
+  have d := (((hy.fun_sub hx).norm_sq.add_const (ε ^ 2)).sqrt h0.ne').inv hr.ne'
+  have d' := d.const_mul L
+  simp only [one_div]
+  refine d'.congr_deriv ?_
+  simp only [g]
+  rw [inner_neg_right, inner_smul_right, inner_smul_right, inner_sub_right, real_inner_comm vy (y t - x t), real_inner_comm vx (y t - x t)]
+  change L * (-(2 * (inner ℝ vy (y t - x t) - inner ℝ vx (y t - x t)) / (2 * r)) / r ^ 2) = _
+  field_simp
+  ring
 
 /-- The code joins the last drift of a substep to the first of the next: velocities, `W` and `B` stay as they are in a drift, so two
 drifts are one. -/

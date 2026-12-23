@@ -3,6 +3,7 @@
 
     python3 scripts/kit_coverage.py                       counts, and checks that every theorem named exists
     python3 scripts/kit_coverage.py --kits SRKIT GRKIT    also checks the map against the kits' sources
+    python3 scripts/kit_coverage.py --new                 the same count for coverage_new.tsv, the methods on unmerged branches
 
 One row lists public functions of one source file that share a status:
   proved     the mathematics the function computes is a theorem here
@@ -15,12 +16,13 @@ A function repeated in a file is written name*N. Coverage is proved / (proved + 
 import collections, glob, re, sys
 
 ROOT = __file__.rsplit("/", 2)[0]
+MAP = "coverage_new.tsv" if "--new" in sys.argv else "coverage.tsv"
 ROWS = []
-for i, line in enumerate(open(f"{ROOT}/PhysLibRelativity/Kits/coverage.tsv", encoding="utf-8"), 1):
+for i, line in enumerate(open(f"{ROOT}/PhysLibRelativity/Kits/{MAP}", encoding="utf-8"), 1):
     if line.strip() and not line.startswith("#"):
         cells = line.rstrip("\n").split("\t")
         if len(cells) != 6:
-            sys.exit(f"coverage.tsv:{i}: {len(cells)} cells, not 6")
+            sys.exit(f"{MAP}:{i}: {len(cells)} cells, not 6")
         ROWS.append(cells)
 
 def count(fns):

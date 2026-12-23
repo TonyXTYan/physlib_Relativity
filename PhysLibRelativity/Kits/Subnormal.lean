@@ -6,6 +6,9 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Order.Bounds.Basic
+import Mathlib.Data.Nat.Log
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Algebra.Order.Field.Power
 
 /-!
 # Rounding once below the normal range (GRKit `grkit-prec`: `subnormal_steps`, on the branch `claude/slips-2026-12-23`)
@@ -15,6 +18,8 @@ import Mathlib.Order.Bounds.Basic
 * `steps_nearest`: the count is the nearest one, and the even one of two at the same distance.
 * `steps_up`: rounding up, it is the least count not below the value.
 * `steps_far`: the code's own branch for `s > 128` agrees.
+* `below`: the test for being below the normal range (`below_normal`).
+* `fits`: the range test of `Fixed::from_i128_pow2` refuses exactly the values that do not fit in 256 bits.
 -/
 
 namespace PhysLibRelativity.Kits.Subnormal
@@ -83,5 +88,49 @@ theorem steps_far {a s : ℕ} (h0 : a ≠ 0) (ha : a < 2 ^ 128) (hs : 128 < s) :
   constructor
   · rw [ite_eq_right (by omega)]
   · rw [ite_eq_left h0]
+
+/-- `below_normal`, with `n = −1022`: `127 − clz(a)` is `log₂ a` rounded down. -/
+theorem below {a : ℕ} (h0 : a ≠ 0) (e n : ℤ) : (Nat.log 2 a : ℤ) + e < n ↔ (a : ℝ) * 2 ^ e < 2 ^ n := by
+  have h2 : (0 : ℝ) < 2 := by norm_num
+  have l1 : ((2 : ℝ) ^ (Nat.log 2 a : ℤ)) ≤ a := by rw [zpow_natCast]; exact_mod_cast Nat.pow_log_le_self 2 h0
+  have l2 : (a : ℝ) < 2 ^ ((Nat.log 2 a : ℤ) + 1) := by
+    have := Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) a
+    exact_mod_cast this
+  have he : (0 : ℝ) < 2 ^ e := zpow_pos h2 e
+  constructor
+  · intro h
+    calc (a : ℝ) * 2 ^ e < 2 ^ ((Nat.log 2 a : ℤ) + 1) * 2 ^ e := mul_lt_mul_of_pos_right l2 he
+      _ = 2 ^ ((Nat.log 2 a : ℤ) + 1 + e) := (zpow_add₀ h2.ne' _ _).symm
+      _ ≤ 2 ^ n := zpow_le_zpow_right₀ (by norm_num) (by omega)
+  · intro h
+    have : (2 : ℝ) ^ ((Nat.log 2 a : ℤ) + e) < 2 ^ n := by
+      rw [zpow_add₀ h2.ne']; exact (mul_le_mul_of_nonneg_right l1 he.le).trans_lt h
+    exact (zpow_lt_zpow_iff_right₀ (by norm_num : (1 : ℝ) < 2)).mp this
+
+/-- `from_i128_pow2`: with `k` the least number of bits that holds `m ≠ 0` without its sign, `m · 2^s` fits in 256 bits exactly when
+`k + s ≤ 255`. -/
+theorem fits {m : ℤ} {k : ℕ} (h : -2 ^ k ≤ m ∧ m < 2 ^ k) (hk : ∀ j, -2 ^ j ≤ m ∧ m < 2 ^ j → k ≤ j) (h0 : m ≠ 0) (s : ℕ) :
+    k + s ≤ 255 ↔ -2 ^ 255 ≤ m * 2 ^ s ∧ m * 2 ^ s < 2 ^ 255 := by
+  have hs : (0 : ℤ) < 2 ^ s := by positivity
+  constructor
+  · intro hle
+    have e : (2 : ℤ) ^ (k + s) ≤ 2 ^ 255 := pow_le_pow_right₀ (by norm_num) hle
+    rw [pow_add] at e
+    generalize (2 : ℤ) ^ s = S at *
+    generalize (2 : ℤ) ^ k = K at *
+    constructor <;> nlinarith [h.1, h.2]
+  · rintro ⟨h1, h2⟩
+    rcases Nat.lt_or_ge 255 s with hc | hc
+    · exfalso
+      have e : (2 : ℤ) ^ 256 ≤ 2 ^ s := pow_le_pow_right₀ (by norm_num) hc
+      rw [show (2 : ℤ) ^ 256 = 2 ^ 255 * 2 by norm_num] at e
+      have p : (0 : ℤ) < 2 ^ 255 := by positivity
+      generalize (2 : ℤ) ^ 255 = T at *
+      generalize (2 : ℤ) ^ s = S at *
+      rcases lt_or_gt_of_ne h0 with hm | hm <;> nlinarith
+    · have e : (2 : ℤ) ^ 255 = 2 ^ (255 - s) * 2 ^ s := by rw [← pow_add, Nat.sub_add_cancel hc]
+      rw [e] at h1 h2
+      have := hk (255 - s) ⟨by rw [← neg_mul] at h1; exact le_of_mul_le_mul_right h1 hs, lt_of_mul_lt_mul_right h2 hs.le⟩
+      omega
 
 end PhysLibRelativity.Kits.Subnormal

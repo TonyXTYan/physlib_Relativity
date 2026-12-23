@@ -38,6 +38,22 @@ for which the kit claims no bound (9); drivers of adaptive integrators (6); curv
 definition (5); numerical circular orbits checked against closed forms (3); two weak-deflection series; the steps and
 energies of the gravity patch (4); and five small ones.
 
+### The new numerical methods
+
+Later the same day some methods were replaced on unmerged branches. The table above does not count them.
+[`coverage_new.tsv`](coverage_new.tsv) does, function by function, private ones included; `python3 scripts/kit_coverage.py --new`:
+
+| | proved | part | open | coverage | plumbing | unsuited |
+|---|---|---|---|---|---|---|
+| SRKit | 14 | 1 | 0 | 93% | 5 | 2 |
+| GRKit | 24 | 8 | 2 | 70% | 0 | 1 |
+| both | 38 | 9 | 2 | 77% | 5 | 3 |
+
+With them, 18 of the 22 become proved. The four left are `settle_arrival` in its three forms (Gap 1) and `arrival_tick`, whose
+positions are still rounded to the grid. One goes the other way: GRKit's `image` was proved with bisection, and its new search is
+proved to keep the root, not to finish in the 200 steps it allows itself. Only tested, besides that: the error of the 16-node
+quadrature, the step control for close passes, and all rounding outside the interval and integer code.
+
 ## Ranking
 
 By what a proof buys: how silent an error would be, how blind the tests are to it, how close the
@@ -185,6 +201,45 @@ is `sin v`. `U_cut`, `T_cut` are the two tails the kit adds to its radius.
 **`Gaps.lean`**. `bl_to_ks` carries the Kerr–Newman metric from one chart to the other (`bl_to_ks_metric`); a gyroscope
 carried round a circle turns by `−2π(γ − 1)` a lap (`thomas_turns`, solving Fermi–Walker transport); the patch's bend is
 `4x + 2πx² + (32/3)x³ + O(x⁴)` (`patch_series`); fixed-point conversions, `normal_tetrad`'s legs, the `O(N²)` 1PN sums.
+
+## The new methods
+
+All on branches `claude/<name>-2026-12-23` of the kits. Real numbers, unless a line says otherwise.
+
+**`KeplerOneShot.lean`** (SRKit, `kepler-one-shot`; `PolyCheck.lean`, `KeplerSigns.lean` are its tools). `one_shot`: for every `0 ≤ e ≤ 1` and
+`0 < M ≤ PI`, Markley's cubic start and the one high-order correction after it give a value within `10⁻¹⁶ E` of the only root `E`.
+The start leaves `|x − e sin x − M| ≤ 5·10⁻⁴ x (1 − e cos x)` (`start_residual`). With `sin` between Taylor polynomials that is the
+sign of polynomials in two variables on a rectangle, which Lean's kernel checks in exact integers on boxes. The correction then
+loses its error to the fifth order (`correction`). The module comment gives the start's Padé form as
+`E(6α − (α − 1)E²)/(6α + E²)`. The code uses `E(6α − (α − 3)E²)/(6α + 3E²)`, which is the right one.
+
+**`LightDelay.lean`** (SRKit, `exact-light-delay`). A path of constant thrust is null-separated from an event when a quadratic in `e^w`
+vanishes, at any angle between thrust and motion (`steered_iff`) and on a burn or coast of a trip seen from off its line
+(`piece_iff`, `coast_iff`). The two roots are one reception and one emission, and the code's sign test picks the right one
+(`steered_side`, `piece_side`, `piece_unique`).
+
+**`SearchFix.lean`** (SRKit, `root-search-run-out`; the same loop is in `rest_state`, and in GRKit's disc search). `fixed`: Newton's steps in
+a bracket, then bisection of what is left if they run out, end within the stated tolerance for every rising function with slopes
+between positive bounds. This closes Gap 4 on that branch.
+
+**`ClosePass.lean`** (SRKit, `close-passes`; a gravity patch to SR). `on_orbit`, `same_conic`: for two bodies the leapfrog in `dt = ds/U` keeps energy,
+angular momentum and the eccentricity vector exactly, whatever the step, so each point is on the true orbit and only the time errs.
+`leap_back`: for any number of bodies, 1PN terms included, a step of `−h` undoes one of `h`. `extrapolate_exact`: the extrapolation
+removes the even powers of the substep. That a symmetric step errs in even powers only is Gragg's theorem, cited here.
+
+**`Mean.lean`** (GRKit, `wide-complete-integrals`). `certified`: with `M` the arithmetic-geometric mean, `K = π/2M` and `E = K(1 − Σ 2ⁿ⁻¹c_n²)` lie in the
+balls the code returns, wherever its loop stops, for `0 ≤ m < 1`.
+
+**`Radius.lean`** (GRKit, `exact-disc-and-images`, `integrals-and-elliptic`). The radius at a disc crossing as a rational function of `sn²` or `cn`
+obeys `(dr/dτ)² = R(r)` for four real roots, two, and none (`four`, `two`, `none`). `level`, `sn_from_cs`: Jacobi's functions by divisions up
+the levels of the mean. `reach`: a quadrature panel is exactly as long as its ellipse of analyticity allows.
+
+**`Images.lean`** (GRKit, `exact-disc-and-images`, `light-time-speed`). `keeps`, `run_spec`: Chandrupatla's search always holds a root in its bracket. On 580 000
+functions, random and made to be hard, a copy of it used at most 152 of its 200 steps (*tested*). `captured_P`, `captured_time`, `near_time`,
+`excess_delta`: the variables that keep light times near the photon sphere free of cancellation.
+
+**`Subnormal.lean`** (GRKit, `slips`; integers). `steps_nearest`, `steps_up`: below `2⁻¹⁰²²` the repaired conversions round once. `fits`: the
+range test of the fixed-point conversion refuses exactly what does not fit.
 
 ## The four fixes of 23 December
 
