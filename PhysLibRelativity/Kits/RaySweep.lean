@@ -31,7 +31,7 @@ does not turn, `dφ/dr = b/√(r Q)` rises with `b` at every `r`.
   `Roots::new`.
 * `sweep_integrand_null` : `b/√(r Q)` is `dφ/dr` of a null geodesic.
 
-Units `G = c = 1`. The interval arithmetic of the crate is not covered.
+Units `G = c = 1`. The interval arithmetic of the crate is in `Kits/CertifiedArrival.lean`.
 -/
 
 namespace PhysLibRelativity.Kits.RaySweep

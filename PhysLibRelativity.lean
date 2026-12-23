@@ -11,3 +11,6 @@ import PhysLibRelativity.Kits.ExactClock
 import PhysLibRelativity.Kits.LightCone
 import PhysLibRelativity.Kits.Integrators
 import PhysLibRelativity.Kits.RaySweep
+import PhysLibRelativity.Kits.Interval
+import PhysLibRelativity.Kits.Quadrature
+import PhysLibRelativity.Kits.CertifiedArrival
