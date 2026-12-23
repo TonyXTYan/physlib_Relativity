@@ -18,9 +18,9 @@ they leave out. `python3 scripts/kit_coverage.py` counts it and checks that each
 
 | | proved | part | open | coverage | plumbing | unsuited |
 |---|---|---|---|---|---|---|
-| SRKit | 262 | 25 | 1 | 90% | 289 | 7 |
-| GRKit | 209 | 19 | 22 | 83% | 85 | 121 |
-| both | 471 | 44 | 23 | 87% | 374 | 128 |
+| SRKit | 265 | 22 | 1 | 92% | 289 | 7 |
+| GRKit | 217 | 15 | 18 | 86% | 85 | 121 |
+| both | 482 | 37 | 19 | 89% | 374 | 128 |
 
 *Proved* means that the mathematics the function computes is a theorem here, almost always over the real numbers. It
 does not mean that the Rust is verified, that a Newton loop converges, or that `f64` is accurate; the last column of
@@ -31,8 +31,12 @@ JavaScript bindings and the GLSL are not counted: they wrap or copy these functi
 Eleven of SRKit's are bracketed searches. `reach` always finishes (`reach_finishes`). The other ten (`newton`, `recv`,
 `send` and their callers) do not always, so they count as *part*: see Gap 4. So do GRKit's `r_at` and `disc_hit`.
 
-What is left in SRKit is its first post-Newtonian energy and the pieces rated *part*. In GRKit it is the theta series for
-`sn`, double-double arithmetic, curvature contractions, two weak-deflection series, and a few integrator loops.
+Of the 56 left, 22 cannot be proved as the code stands, because what they claim can fail: the bracketed searches (Gap 4),
+`rest_state`, which searches the same way, the fast-receiver clock (Gap 1), `arrival_tick` and `eccentric_anomaly` (fixed on
+unmerged branches), and the conversions of subnormal results. The other 34 are of low value: double-double arithmetic,
+for which the kit claims no bound (9); drivers of adaptive integrators (6); curvature and jets, whose code is the
+definition (5); numerical circular orbits checked against closed forms (3); two weak-deflection series; the steps and
+energies of the gravity patch (4); and five small ones.
 
 ## Ranking
 
@@ -170,6 +174,14 @@ inbox, last light. GRKit's splines (`C²`), Page and Thorne's disc flux from the
 **`Searches.lean`**. The bracketed Newton search: Gap 4. `reach_finishes`: the rapidity after a burn is a convex function of
 the burn time, so on `reach`'s equation `f f'` falls by 4 at every step from the right.
 
+**`Theta.lean`** (GRKit). `sn` from the theta series behind its exact Kerr orbits. `sn_theta`: for `0 < m < 1` and every `u`, the sine of
+the angle at which `F(φ | m) = u` is `(θ₃/θ₂) θ₁(v)/θ₄(v)`, `v = πu/2K`, with the nome `q = exp(−πK′/K)` (`nome_eq`). Rearranged double
+series take the nome from `q` to `q²` (`T_mul`, `U_mul`), which is Gauss's transformation (`S_step`, `gauss_J`); at `q → 0` the series
+is `sin v`. `U_cut`, `T_cut` are the two tails the kit adds to its radius.
+
+**`Sight.lean`** (SRKit). Which event of a moving body's point is seen, the pivot of a ship under constant thrust, and where
+`rest_state`'s search is safe: `|W·v| ≤ c²/5` (`rest_time`). **`KerrStep.lean`** (GRKit): the Kerr orbit of the precision tests.
+
 **`Gaps.lean`**. `bl_to_ks` carries the Kerr–Newman metric from one chart to the other (`bl_to_ks_metric`); a gyroscope
 carried round a circle turns by `−2π(γ − 1)` a lap (`thomas_turns`, solving Fermi–Walker transport); the patch's bend is
 `4x + 2πx² + (32/3)x³ + O(x⁴)` (`patch_series`); fixed-point conversions, `normal_tetrad`'s legs, the `O(N²)` 1PN sums.
@@ -294,8 +306,9 @@ solver has a guard already (it bisects unless the step at least halves).
 GRKit's `Path::r_at` (`grkit-render/kerr/disc.rs`) searches the same way and *fails* the same way: 56 of 25.7 million random
 rays used all 200 steps, 53 of them with the radius far off (the other three only dithered in the last digits). `a = 0.3842601081552415`, `r = 139.35287251510675`,
 `θ = 0.16101859849249062`, direction `(−0.999335898053853, −0.021823039075204366, 0.029180778372433602)`, Mino time
-`0.4979414802988556` returns `1.99`. It could show as stray pixels of a disc. Two more loops of this kind, in
-`srkit-gravity`'s `moving.rs` and `causal.rs`, were not tested.
+`0.4979414802988556` returns `1.99`. It could show as stray pixels of a disc. Two more loops of this kind are in
+`srkit-gravity`. That of `moving.rs` (`rest_state`) failed twice in 72 million trials, at `W·v = 0.85` and `0.87 c²`, and is
+proved safe up to `c²/5`; that of `causal.rs` was not tested.
 
 ## Smaller: two conversions round wrongly for subnormal results
 
@@ -323,8 +336,8 @@ below one unit. Nothing in GRKit was changed.
   quantities were compared at 10 to 600 points each with `mpmath`: `7e-15` or better but for Ellis's bend
   (`1.7e-13`, where the kit subtracts `π`). No sampled ray had a quartic without real roots, so `mino_none` and `polar_dn`
   rest on the proof and on reading. GRKit's `exp`, `ln`, `sin`, `cos`, `atan` and `√max(x, 0)` of a ball were checked on 5 100
-  random balls of 128, 256 and 512 bits: the ball returned held the value at every one of 151 680 points. The rest were
-  compared by reading.
+  random balls of 128, 256 and 512 bits: the ball returned held the value at every one of 151 680 points. So were `sn`, `K`
+  and the nome, at 3 750 values, `m` up to `1 − 2⁻⁴⁰`. The rest were compared by reading.
 - `f64` rounding outside `grkit-arrival`, including the rounded Dormand–Prince fractions.
 - That the processor and compiler follow IEEE 754 round-to-nearest (a hypothesis, `Arith`), and that Rust's
   `f64::min`, `max` and comparisons do what the definitions say.

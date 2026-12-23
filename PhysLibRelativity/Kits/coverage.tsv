@@ -3,7 +3,7 @@ SRKit	srkit-core/body.rs	new body inertial born_from_rest seen_many	plumbing
 SRKit	srkit-core/body.rs	doppler_denominator	proved	dopplerDenominator_eq	over the reals
 SRKit	srkit-core/body.rs	born_cone	proved	bornCone_iff	the quadratic and both its roots; over the reals
 SRKit	srkit-core/body.rs	point_at	proved	bodyClock bodyClock_old born_rigid	one number over the reals; the digits it saves are on the branch claude/fast-body-clock-2026-12-23 and are tested, not proved
-SRKit	srkit-core/body.rs	seen*2	part	bornCone_iff emission_rate	the pieces, not their composition
+SRKit	srkit-core/body.rs	seen*2	proved	Sight.seen_inertial Sight.seen_piece bornCone_iff emission_rate dopplerDenominator_eq bodyClock	over the reals
 SRKit	srkit-core/causal.rs	new*3 to with_c c_metres_per_second ticks_per_second grid_per_metre tick_seconds grid_metres light_steps_per_tick millisecond_metre resolution bits reach_log10_years grid seconds local_seconds local_seconds_between phase_seconds from_metres from_metres_at from_decimal	plumbing		
 SRKit	srkit-core/causal.rs	classify_at classify*2 arrived_at arrived*2	proved	arrived_iff_light compareClock_eq compareWide_eq compareNarrow_eq wide_no_overflow squareWords_spec words_cmp	integers, no rounding; transcription only
 SRKit	srkit-core/causal.rs	light_ticks_at light_ticks*2 first_arrival_at first_arrival*2	proved	lightTicks_isLeast isqrtCeil_isLeast newtonLoop_spec	integers, no rounding
@@ -52,7 +52,7 @@ SRKit	srkit-core/segment.rs	new*7 from_proper_velocity between rest inertial hyp
 SRKit	srkit-core/segment.rs	cone_closed_form	proved	cone_iff_quadratic cone_disc_nonneg cone_quadratic_iff accelerated_side_unique	over the reals
 SRKit	srkit-core/segment.rs	recv send	part	reception_strictMono emission_strictMono recv_inertial send_inertial scalar_root newton_bracket newton_stop Searches.never Searches.slow_body Searches.repaired	the bracket always holds the root, but the search can swing between two points until its 100 steps run out: sure to work for β ≤ 1/5 only; rest, inertial and light-like segments use closed forms
 SRKit	srkit-core/segment.rs	at	proved	hyperbolic_deriv burn_deriv burn_deriv_photon steered_motion steered_unit circle_accel	every kind of segment; over the reals
-SRKit	srkit-core/segment.rs	pivot	part	canSignal_iff	as the event whose light cone is the horizon
+SRKit	srkit-core/segment.rs	pivot	proved	Sight.pivot_spec canSignal_iff	over the reals
 SRKit	srkit-core/segment.rs	d_sinh d_cosh mass_fraction acceleration dtau t_of_tau at_tau proper_duration vmax horizon_margin	proved	dSinh_eq dCosh_eq burn_acceleration hyperbolic_dtau dcosh_from_dsinh hyperbolic_deriv burn_deriv steered_time speed_peaks_at_end canSignal_iff	over the reals
 SRKit	srkit-core/shoot.rs	light_intercept	proved	lightIntercept_iff interceptDelay_eq	over the reals
 SRKit	srkit-core/shoot.rs	projectile light_direction scatter_front front_speed sphere_entry	proved	projectile_speed null_boost_norm scatterFront_iff frontSpeed boost_line first_contact	over the reals
@@ -105,10 +105,10 @@ SRKit	srkit-gr/weak_field.rs	deflection_angle	proved	Views.deflection_angle	the 
 SRKit	srkit-gravity/kepler.rs	stumpff propagate two_body elements state_from_anomaly	proved	universal_ellipse universal_hyperbola universal_parabola posn_deriv velo_deriv rad_pos kepF_strictMono twoBody ecc_conserved conic state_solves	a gravity patch to SR, not GR; over the reals, with the root found
 SRKit	srkit-gravity/moving.rs	velocity gamma record forget_before new	plumbing		
 SRKit	srkit-gravity/moving.rs	to_global to_rest	proved	fromFrame_toFrame toFrame_fromFrame composeVelocities_eq	over the reals
-SRKit	srkit-gravity/moving.rs	rest_state bodies_at	part	fromFrame_toFrame	the map; not the search for the rest time
+SRKit	srkit-gravity/moving.rs	rest_state bodies_at	part	fromFrame_toFrame Sight.rest_time	the map; the search is sure to work while |W·v| ≤ c²/5, and can fail near 0.85 c² as roots::newton does
 SRKit	srkit-gravity/moving.rs	from_global	unsuited		a stated O(j t³) approximation
 SRKit	srkit-gravity/nbody.rs	new*2 newtonian with_1pn with_propagation run	plumbing		
-SRKit	srkit-gravity/nbody.rs	step	part	yoshida_order4 kick_angularMomentum drift_angularMomentum	Yoshida weights and angular momentum; RK4 and the energy error are not covered
+SRKit	srkit-gravity/nbody.rs	step	part	yoshida_order4 kick_angularMomentum drift_angularMomentum	Yoshida weights and angular momentum; the order of the leapfrog step and the energy error are not covered
 SRKit	srkit-gravity/nbody.rs	mass centre_of_mass to_centre_of_mass_frame momentum angular_momentum energy_newtonian	proved	momentum_conserved centre_moves centre_frame angular_conserved energy_conserved	conserved by the Newtonian forces, softening included; a gravity patch to SR, not GR
 SRKit	srkit-gravity/nbody.rs	accelerations energy	part	total_force total_torque energy_conserved	the Newtonian order; the first post-Newtonian one is not covered
 SRKit	srkit-gravity/nbody.rs	eih_corrections	proved	Gaps.third_body	that the O(N²) loop is the equation with its three-body sums; the equation itself (a gravity patch to SR) is Poisson and Will's, not derived
@@ -185,11 +185,11 @@ GRKit	grkit-prec/dd.rs	new add_dd neg_dd mul_dd mul_f64 div_dd sqrt_dd exp_dd ln
 GRKit	grkit-prec/decide.rs	escalate	proved	Tables.escalate	given that each rung is right when it answers
 GRKit	grkit-prec/ell.rs	rf rj rd rc	proved	rf_duplication rj_duplication rf_series rj_series rc_series tail_bounds rc_half	the formulas and the tail bound added to the radius
 GRKit	grkit-prec/ell.rs	reduce e_inc pi_inc pi_c	proved	legendre_E legendre_Pi legendre_K crossing	over the reals
-GRKit	grkit-prec/ell.rs	new at	part	legendre_K legendre_E	K and E; the theta constants and sn are not covered
-GRKit	grkit-prec/ell.rs	sn	open		theta functions
+GRKit	grkit-prec/ell.rs	new at	proved	legendre_K legendre_E legendre_F Theta.nome_eq Theta.quarter Theta.U_cut Theta.T_cut	K, E, the nome and both tails
+GRKit	grkit-prec/ell.rs	sn	proved	Theta.sn_theta Theta.sn_series Theta.S_step Theta.U_cut Theta.T_cut	for every u and 0 ≤ m < 1; the tails added are those the kit adds
 GRKit	grkit-prec/iv.rs	point	proved	mem_point	
 GRKit	grkit-prec/kerr_cf.rs	new radial_period polar_period	proved	radial_bound brackets partial_fractions polar_turning polar_sn bisect_root crossing	over the reals
-GRKit	grkit-prec/kerr_cf.rs	at mean_dt_dlambda	part	radial_bound brackets double_pole simple_pole polar_time	given sn, whose theta series is not covered
+GRKit	grkit-prec/kerr_cf.rs	at mean_dt_dlambda	proved	radial_bound brackets double_pole simple_pole polar_time Theta.sn_theta	over the reals
 GRKit	grkit-prec/lib.rs	bytes u64 i64 f64	plumbing		
 GRKit	grkit-prec/lib.rs	next_up next_down	proved	key_up le_up_of_rounds down_le_of_rounds	the same bit step as grkit-arrival's
 GRKit	grkit-prec/lib.rs	dyadic_to_f64	open		rounds twice for subnormal results, so not always correctly
@@ -198,7 +198,7 @@ GRKit	grkit-prec/mag.rs	from_u128 cmp_mag add_up sub_down mul_up mul_down div_up
 GRKit	grkit-prec/mag.rs	from_f64_up pow_up	proved	Mag.from_f64_up Mag.pow_up	integers
 GRKit	grkit-prec/mag.rs	to_f64_up log2	open		to_f64_up rounds to nearest, not up, for subnormal results (reports and tests only)
 GRKit	grkit-prec/problems.rs	arrival_ticks arrived	proved	radial_light leInt_sound	the logarithm's ball is not covered
-GRKit	grkit-prec/problems.rs	kerr_initial kerr_rk4 kerr_constraints	open		
+GRKit	grkit-prec/problems.rs	kerr_initial kerr_rk4 kerr_constraints	proved	KerrStep.R_deriv KerrStep.Z_deriv KerrStep.constraints KerrStep.rk4_order	the constraints are 0 on the exact orbit; the Runge–Kutta step meets the conditions of order 4
 GRKit	grkit-prec/real.rs	from_mag mid_ball abs_up_mag inflate_mag endpoints	plumbing		
 GRKit	grkit-prec/real.rs	hull_b is_pos sqrt0_b round_mid	proved	mem_hull isPos_sound mem_sqrt0 round_mid	
 GRKit	grkit-prec/real.rs	exp_b sin_cos_b atan_b pi_b	proved	mem_exp reduce_ln2 mem_sinCos mem_atan mem_pi	every value in the ball, wherever the loops stop; that the whole number picked in f64 is within 1 of the right one is assumed for exp_b and sin_cos_b

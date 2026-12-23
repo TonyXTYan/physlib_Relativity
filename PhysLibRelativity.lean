@@ -42,3 +42,6 @@ import PhysLibRelativity.Kits.Searches
 import PhysLibRelativity.Kits.Gaps
 import PhysLibRelativity.Kits.BallTools
 import PhysLibRelativity.Kits.BallFunctions
+import PhysLibRelativity.Kits.Sight
+import PhysLibRelativity.Kits.Theta
+import PhysLibRelativity.Kits.KerrStep
