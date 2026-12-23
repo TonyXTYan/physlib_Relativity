@@ -24,7 +24,7 @@ and the code evaluates the right-hand side with every step rounded in the safe d
 * `Mag.fromU128_up`, `add_up`, `sub_down`, `mul_up`, `div_up`, `sqrt_down` … : the directed rounding.
 * `Ball.mem_norm`, `mem_add`, `mem_mul`, `mem_div`, `mem_divNat`, `mem_sqrt` : the enclosures.
 * `Ball.leInt_sound` : a decision `x ≤ n` that the ball makes is right.
-* `*_fits` : the shifts and sums stay inside the 128-bit and `64 W`-bit registers.
+* `addCore_fits` : the widest sum stays inside the 128-bit register. The other shifts were only read.
 -/
 
 namespace PhysLibRelativity.Kits.Balls

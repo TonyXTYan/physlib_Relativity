@@ -28,8 +28,8 @@ Units `c = 1` (and `G = 1` in GR). Signature `(+, −, …, −)` as in Physlib.
 | Schwarzschild orbits (equatorial, `ṙ² = E² − V`): photon sphere is the only circular light orbit, `r = 3M`, and the global maximum of `V_light` (unstable, value `L²/27M²`); capture iff impact parameter `b < 3√3 M`; massive circular orbits need `L²(r − 3M) = Mr²` and exist iff `r > 3M`, with `E² = (r − 2M)²/(r(r − 3M))`; exact Kepler law `Ω² = M/r³`; `V'' = 2M(r − 6M)/(r³(r − 3M))`, so stable iff `r > 6M` (**ISCO**), with `L² = 12M²`, `E² = 8/9` there | `GR.dVeffNull_eq_zero_iff`, `GR.VeffNull_le`, `GR.no_turning_point_of_lt`, `GR.photonSphere_forbidden_of_gt`, `GR.dVeff_eq_zero_iff`, `GR.exists_circular_iff`, `GR.Veff_circular`, `GR.kepler`, `GR.d2Veff_circular`, `GR.stable_iff`, `GR.isco_L2`, `GR.isco_E2` | proved; hypotheses: `M > 0`, conserved `E = fṫ`, `L = r²φ̇` (Killing vectors, not derived), equatorial motion |
 | Link to Physlib's `schwarzschild M` metric (PhyslibAlpha, proved Ricci-flat there): `f` is its `metricFn`; the radial null condition and both radial equations `ṙ² = E² − V` follow from its components `gComp` and `g(u,u) = −1` or `0` | `GR.schwarzschild_metricFn_eq_lapse`, `GR.radialNull_iff_gComp`, `GR.radial_equation_massive`, `GR.radial_equation_null` | proved |
 
-Proofs about the algorithms the kits run (exact arrival clocks, light-delay solves, integrator tables,
-uniqueness of a light ray), with a ranking of what else is worth proving, are in
+Proofs about the algorithms the kits run (arrival clocks, light delay, collisions, orbits, Kerr, certified rounding),
+with a map of which of their public functions are covered, are in
 [`PhysLibRelativity/Kits`](PhysLibRelativity/Kits/README.md).
 
 No `sorry` and no added axioms: `scripts/CheckAxioms.lean` checks every
