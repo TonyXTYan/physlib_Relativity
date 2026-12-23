@@ -20,3 +20,6 @@ import PhysLibRelativity.Kits.LightDirections
 import PhysLibRelativity.Kits.Motion
 import PhysLibRelativity.Kits.Observers
 import PhysLibRelativity.Kits.RayFate
+import PhysLibRelativity.Kits.ArrivalTicks
+import PhysLibRelativity.Kits.Kepler
+import PhysLibRelativity.Kits.Spinors
