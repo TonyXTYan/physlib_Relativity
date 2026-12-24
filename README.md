@@ -56,3 +56,7 @@ The [SRKit regression cases](https://github.com/TonyXTYan/SRKit/blob/00a704982cd
 exercise the implementation, including an accelerating receiver. These Lean
 results prove mathematical statements, not floating-point correctness or game
 scheduling behaviour.
+
+## Licence
+
+Released under the Apache License 2.0, the same licence as Physlib; see [LICENSE](LICENSE).
