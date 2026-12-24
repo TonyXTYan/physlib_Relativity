@@ -12,13 +12,18 @@ A ray of energy `E` and angular momentum `L` obeys `r̈ = −V'(r)/2`, `V = (1 �
 The barrier `V` peaks at `r = 3m` with height `L²/27m²`, so everything turns on whether `b² = L²/E²` is below or
 above `27 m²`, and on which side of the peak the ray starts. The theorems follow the ray in time; they do not
 only look at the potential. GRKit's `Schwarzschild::launch` decides by the same cases.
+
+**Rays that fall in are not covered yet.** `Ray` asks for `r > 0` at every affine parameter `l ≥ 0`, and a ray
+that falls in reaches `r = 0` at a finite one. So no ray satisfies the hypotheses of `Ray.absorbed_of_sub`,
+`Ray.absorbed_of_super` and `Ray.stays_inside`, and these three say nothing about light.
 -/
 
 namespace PhysLibRelativity.GR.RayFate
 
 open Real Set
 
-/-- A ray for affine parameter `l ≥ 0`: the second-order equation, and the energy at the start. -/
+/-- A ray for affine parameter `l ≥ 0`: the second-order equation, and the energy at the start. It has
+`r > 0` for all `l ≥ 0`, which leaves out every ray that falls in. -/
 structure Ray (M L E : ℝ) (r v : ℝ → ℝ) : Prop where
   pos : ∀ l, 0 ≤ l → 0 < r l
   dr : ∀ l, 0 ≤ l → HasDerivAt r (v l) l
@@ -87,7 +92,8 @@ theorem escapes_of_sub (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : 0 < v 0) :
   have := linear_growth (f := r) h.dr (fun x hx => (sqrt_le_left (hv x hx).le).mpr (hv2 x hx)) hl
   simpa using this
 
-/-- Below it an ingoing ray is absorbed, from anywhere. -/
+/-- **Applies to no ray, so this is not a result about absorption**: an ingoing ray below the critical impact
+parameter would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every `l ≥ 0`. -/
 theorem absorbed_of_sub (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0) :
     ∃ l, 0 ≤ l ∧ r l ≤ 2 * M := by
   by_contra hc
@@ -113,7 +119,8 @@ theorem absorbed_of_sub (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0) :
   rw [sub_zero, mul_div_cancel₀ _ hcpos.ne'] at h1
   linarith
 
-/-- Above it a ray that starts inside the photon sphere never reaches `3m`. -/
+/-- **Applies to no ray** (see `absorbed_of_super`, which has the same hypotheses). It says that above the
+critical impact parameter a ray that starts inside the photon sphere stays below `3m`. -/
 theorem stays_inside (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) {l : ℝ} (hl : 0 ≤ l) :
     r l < 3 * M := by
   by_contra hc
@@ -124,7 +131,7 @@ theorem stays_inside (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) {l : �
   have h2 := photonSphere_forbidden_of_gt (L := L) hM hb
   nlinarith [sq_nonneg (v x)]
 
-/-- and likewise one that starts outside. -/
+/-- Above the critical impact parameter a ray that starts outside the photon sphere never reaches `3m`. -/
 theorem stays_outside (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : 3 * M < r 0) {l : ℝ} (hl : 0 ≤ l) :
     3 * M < r l := by
   by_contra hc
@@ -135,8 +142,9 @@ theorem stays_outside (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : 3 * M < r 0) {l : 
   have h2 := photonSphere_forbidden_of_gt (L := L) hM hb
   nlinarith [sq_nonneg (v x)]
 
-/-- **Above the critical impact parameter every ray that starts inside the photon sphere falls in**, the
-outgoing ones after climbing part of the way. -/
+/-- **Applies to no ray, so this is not a result about absorption**: above the critical impact parameter a ray
+that starts inside the photon sphere would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every
+`l ≥ 0`. -/
 theorem absorbed_of_super (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) :
     ∃ l, 0 ≤ l ∧ r l ≤ 2 * M := by
   by_contra hc
