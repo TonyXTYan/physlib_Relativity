@@ -1,0 +1,86 @@
+name: Documentation website
+
+# The website for people. The plain-text version for AI agents is docs/, checked by the build workflow.
+# Both are made from the compiled library.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.lean'
+      - README.md
+      - lakefile.toml
+      - lake-manifest.json
+      - lean-toolchain
+      - scripts/docs_site.py
+      - .github/workflows/docs-site.yml
+  pull_request:
+    paths:
+      - scripts/docs_site.py
+      - .github/workflows/docs-site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # doc-gen4 v4.36.0; has to match lean-toolchain
+  DOC_GEN4: b3ed25bf7905565f793c47f2a13737d742d96f14
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Fetches prebuilt Mathlib (`lake exe cache get`) and caches .lake between runs.
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+      - uses: actions/cache@v4
+        id: docgen
+        with:
+          path: ~/doc-gen4
+          key: doc-gen4-${{ env.DOC_GEN4 }}
+      - name: Build doc-gen4
+        if: steps.docgen.outputs.cache-hit != 'true'
+        run: |
+          git clone -q https://github.com/leanprover/doc-gen4 ~/doc-gen4
+          cd ~/doc-gen4
+          git checkout -q "$DOC_GEN4"
+          lake build doc-gen4
+      # Only this library is documented. Names from Mathlib and Physlib link to their own documentation
+      # or source, so nothing of Mathlib is built or documented here.
+      - name: Make the website
+        run: |
+          pip install -q markdown-it-py==3.0.0
+          mkdir -p build
+          lake env lean --run scripts/AgentDocs.lean --site build/site.json
+          lib=$(jq -r .library build/site.json)
+          { echo "$lib"; find "$lib" -name '*.lean' | sort | sed 's/\.lean$//; s,/,.,g'; } > build/modules
+          export docgen="$HOME/doc-gen4/.lake/build/bin/doc-gen4"
+          export source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          xargs -P 3 -I{} sh -c \
+            'lake env "$docgen" single -b build {} api-docs.db "$source/$(echo {} | tr . /).lean"' < build/modules
+          python3 scripts/docs_site.py links build
+          xargs lake env "$docgen" fromDb -b build build/api-docs.db < build/modules
+          python3 scripts/docs_site.py finish build
+          du -sh build/doc
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/doc
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

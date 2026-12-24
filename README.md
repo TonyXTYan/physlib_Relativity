@@ -9,6 +9,10 @@ and generalised boosts, proper time, an instantaneous twin paradox, causal
 structure, and (in `PhyslibAlpha`) the Schwarzschild metric with its Ricci
 tensor; this library adds results Physlib does not have yet.
 
+**Read the proofs:** [documentation website](https://tonyxtyan.github.io/physlib_Relativity/), with every
+statement and its hypotheses. AI agents: start at [docs/README.md](docs/README.md), the same reference as
+plain text.
+
 Units `c = 1` (and `G = 1` in GR). Signature `(+, −, …, −)` as in Physlib.
 
 ## Contents
@@ -60,8 +64,11 @@ lake build
 lake env lean scripts/CheckAxioms.lean
 ```
 
-CI builds and checks axioms on every push and pull request, using the prebuilt
-Mathlib cache; superseded runs are cancelled.
+After a change to a statement or a docstring, run `lake env lean --run scripts/AgentDocs.lean` and commit
+`docs/`.
+
+CI builds, checks axioms and checks that `docs/` is up to date on every push and pull request, using the
+prebuilt Mathlib cache; superseded runs are cancelled. The website is made again when `main` changes.
 
 The [SRKit regression cases](https://github.com/TonyXTYan/SRKit/blob/00a704982cdaf3304dabd6390a28bd120387a10e/crates/srkit-core/tests/accelerated_reception.rs)
 exercise the implementation, including an accelerating receiver. These Lean
