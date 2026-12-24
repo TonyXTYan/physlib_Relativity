@@ -44,9 +44,11 @@ main.front table { border-collapse: collapse; width: 100%; font-size: 92%; margi
 main.front th, main.front td { border-top: 1px solid var(--hamburger-border-color); padding: .6em .8em .6em 0;
   text-align: left; vertical-align: top; }
 main.front th { border-top: 0; }
-main.front td:nth-child(1) { width: 52%; }
-main.front td:nth-child(2) { width: 26%; overflow-wrap: anywhere; }
-main.front code { overflow-wrap: anywhere; }
+main.front td:nth-child(1) { width: 46%; }
+main.front td:nth-child(2) { width: 32%; }
+main.front td:nth-child(2) a { display: inline-block; max-width: 100%; }
+main.front code { overflow-wrap: break-word; }
+main.front td { word-break: break-word; }
 main.front summary { cursor: pointer; }
 main.front .lead { border-left: 4px solid var(--link-color); padding: .2em 0 .2em 1em; }
 main.front nav { all: unset; }
@@ -179,6 +181,9 @@ class Site:
         from markdown_it import MarkdownIt
         md = MarkdownIt("commonmark", {"html": True}).enable("table")
         out = md.render(pathlib.Path("README.md").read_text())
+        # the line of the README that sends readers here
+        site = f"https://tonyxtyan.github.io/{self.name}/"
+        out = re.sub(r"<p>(?:(?!</p>).)*?" + re.escape(site) + r".*?</p>\n?", "", out, count=1, flags=re.S)
         slugs = {}
 
         def heading(m):
@@ -226,7 +231,8 @@ class Site:
                     self.unresolved.append((s, len(hits)))
                 return m[0]
             n = hits[0]
-            return f'<a href="./{self.home[n].replace(".", "/")}.html#{quote(n)}">{m[0]}</a>'
+            shown = re.sub(r"([_])", r"\1<wbr>", m[0])  # where a long name may break
+            return f'<a href="./{self.home[n].replace(".", "/")}.html#{quote(n)}">{shown}</a>'
         return re.sub(r"<code>([^<]*)</code>", one, text)
 
     def file(self, s, folder):
