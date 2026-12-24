@@ -1,0 +1,121 @@
+name	kind	page	source	summary
+PhysLibRelativity.GR.schwarzschild_metricFn_eq_lapse	theorem	docs/PhysLibRelativity/GR/PhyslibSchwarzschild.md	PhysLibRelativity/GR/PhyslibSchwarzschild.lean	
+PhysLibRelativity.GR.gComp_tt_eq	theorem	docs/PhysLibRelativity/GR/PhyslibSchwarzschild.md	PhysLibRelativity/GR/PhyslibSchwarzschild.lean	
+PhysLibRelativity.GR.gComp_rr_eq	theorem	docs/PhysLibRelativity/GR/PhyslibSchwarzschild.md	PhysLibRelativity/GR/PhyslibSchwarzschild.lean	
+PhysLibRelativity.GR.gComp_phiphi_equator	theorem	docs/PhysLibRelativity/GR/PhyslibSchwarzschild.md	PhysLibRelativity/GR/PhyslibSchwarzschild.lean	
+PhysLibRelativity.GR.radialNull_iff_gComp	theorem	docs/PhysLibRelativity/GR/PhyslibSchwarzschild.md	PhysLibRelativity/GR/PhyslibSchwarzschild.lean	The radial null condition, stated with Physlib's metric components.
+PhysLibRelativity.GR.radial_equation_massive	theorem	docs/PhysLibRelativity/GR/PhyslibSchwarzschild.md	PhysLibRelativity/GR/PhyslibSchwarzschild.lean	**Radial equation for massive particles from Physlib's metric.** On the equator, with `ṫ = E/f` and `φ̇ = L/r²`, the normalisation `g(u, u) = −1` is equivalent to `ṙ² = E² − Veff M L r`.
+PhysLibRelativity.GR.radial_equation_null	theorem	docs/PhysLibRelativity/GR/PhyslibSchwarzschild.md	PhysLibRelativity/GR/PhyslibSchwarzschild.lean	**Radial equation for light from Physlib's metric.** On the equator, with `ṫ = E/f` and `φ̇ = L/r²`, the null condition `g(k, k) = 0` is equivalent to `ṙ² = E² − VeffNull M L r`.
+PhysLibRelativity.GR.RayFate.Ray	structure	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	A ray for affine parameter `l ≥ 0`: the second-order equation, and the energy at the start.
+PhysLibRelativity.GR.RayFate.Ray.contR	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	
+PhysLibRelativity.GR.RayFate.Ray.contV	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	
+PhysLibRelativity.GR.RayFate.Ray.energy	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	`ṙ² + V` is conserved.
+PhysLibRelativity.GR.RayFate.Ray.sign_kept	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	A velocity that cannot vanish keeps its sign.
+PhysLibRelativity.GR.RayFate.Ray.linear_growth	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	Growth at least `c` per unit parameter.
+PhysLibRelativity.GR.RayFate.Ray.dV_eq	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	
+PhysLibRelativity.GR.RayFate.Ray.escapes_of_sub	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	**Below the critical impact parameter an outgoing ray escapes, from anywhere**, inside the photon sphere too: `r` grows at least linearly.
+PhysLibRelativity.GR.RayFate.Ray.absorbed_of_sub	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	**Applies to no ray, so this is not a result about absorption**: an ingoing ray below the critical impact parameter would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every `l ≥ 0`.
+PhysLibRelativity.GR.RayFate.Ray.stays_inside	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	**Applies to no ray** (see `absorbed_of_super`, which has the same hypotheses).
+PhysLibRelativity.GR.RayFate.Ray.stays_outside	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	Above the critical impact parameter a ray that starts outside the photon sphere never reaches `3m`.
+PhysLibRelativity.GR.RayFate.Ray.absorbed_of_super	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	**Applies to no ray, so this is not a result about absorption**: above the critical impact parameter a ray that starts inside the photon sphere would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every `l ≥ 0`.
+PhysLibRelativity.GR.RayFate.Ray.escapes_of_super	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	**Above it every ray that starts outside the photon sphere escapes**, the ingoing ones after turning at their periapsis.
+PhysLibRelativity.GR.RayFate.escape_cone	theorem	docs/PhysLibRelativity/GR/RayFate.md	PhysLibRelativity/GR/RayFate.lean	The code's test in the local angle: `b = r sin ψ/√(1 − 2m/r)`, so `b < b_c` is `sin ψ < b_c √(1 − 2m/r)/r`, the escape cone of a start inside the photon sphere.
+PhysLibRelativity.GR.Veff	def	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Effective radial potential for massive particles.
+PhysLibRelativity.GR.dVeff	def	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Its radial derivative.
+PhysLibRelativity.GR.d2Veff	def	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Its second radial derivative.
+PhysLibRelativity.GR.VeffNull	def	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Effective radial potential for light.
+PhysLibRelativity.GR.dVeffNull	def	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Its radial derivative.
+PhysLibRelativity.GR.Veff_eq	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	
+PhysLibRelativity.GR.hasDerivAt_Veff	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	
+PhysLibRelativity.GR.hasDerivAt_dVeff	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	
+PhysLibRelativity.GR.hasDerivAt_VeffNull	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	
+PhysLibRelativity.GR.dVeffNull_eq_zero_iff	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	The only circular photon orbit is at `r = 3M`.
+PhysLibRelativity.GR.VeffNull_le	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	The photon sphere is the global maximum of the light potential on `r > 0`: circular photon orbits there are unstable.
+PhysLibRelativity.GR.VeffNull_photonSphere	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	
+PhysLibRelativity.GR.no_turning_point_of_lt	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	**Capture.** If `L² < 27M²E²` (impact parameter `b = L/E < 3√3 M`), then `E² > V` at every radius: an ingoing photon meets no turning point.
+PhysLibRelativity.GR.photonSphere_forbidden_of_gt	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	**Scattering.** If `L² > 27M²E²` (`b > 3√3 M`), the photon sphere is a forbidden radius (`ṙ² = E² − V < 0` there), so a photon coming in from large `r` turns around outside `3M`.
+PhysLibRelativity.GR.dVeff_eq_zero_iff	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Circular orbits (`V' = 0`) satisfy `L²(r − 3M) = Mr²`.
+PhysLibRelativity.GR.exists_circular_iff	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Circular orbits exist exactly for `r > 3M`.
+PhysLibRelativity.GR.Veff_circular	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Energy of a circular orbit: `E² = V = (r − 2M)²/(r(r − 3M))`.
+PhysLibRelativity.GR.kepler	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	**Kepler's third law, exactly.** With `dφ/dτ = L/r²` and `dt/dτ = E/f(r)` on a circular orbit, `Ω = dφ/dt = L f/(E r²)` satisfies `Ω² = M/r³`.
+PhysLibRelativity.GR.d2Veff_circular	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	Second derivative of the potential on a circular orbit: `V'' = 2M(r − 6M)/(r³(r − 3M))`.
+PhysLibRelativity.GR.stable_iff	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	**ISCO.** A circular orbit is stable (`V'' > 0`) iff `r > 6M`.
+PhysLibRelativity.GR.isco_L2	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	At the ISCO, `L² = 12M²`.
+PhysLibRelativity.GR.isco_E2	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	At the ISCO, `E² = 8/9`: a particle radiating down to the ISCO has released `1 − √(8/9)` (about 5.7%) of its rest energy.
+PhysLibRelativity.GR.marginally_bound	theorem	docs/PhysLibRelativity/GR/SchwarzschildOrbits.md	PhysLibRelativity/GR/SchwarzschildOrbits.lean	**The marginally bound orbit**: at `r = 4M` the circular orbit's energy is its rest energy.
+PhysLibRelativity.GR.lapse	def	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	The Schwarzschild lapse function `f(r) = 1 − 2M/r`.
+PhysLibRelativity.GR.tortoise	def	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	The tortoise coordinate `r* = r + 2M log(r − 2M)` (exterior).
+PhysLibRelativity.GR.travelTime	def	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	Coordinate time for an outgoing radial light ray from `r₁` to `r₂` in the exterior.
+PhysLibRelativity.GR.lapse_pos	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	
+PhysLibRelativity.GR.lapse_eq	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	
+PhysLibRelativity.GR.radialNull_iff	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	Radial null condition `−f ṫ² + ṙ²/f = 0` in the exterior.
+PhysLibRelativity.GR.hasDerivAt_tortoise	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	
+PhysLibRelativity.GR.outgoing_coordTime	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	**Coordinate time along an outgoing radial null curve.** Let `λ ↦ (t(λ), r(λ))` be a curve on `[λ₁, λ₂]` that stays in the exterior `r > 2M` and satisfies the outgoing radial null condition `ṫ f(r) = ṙ`.
+PhysLibRelativity.GR.tortoise_sub	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	
+PhysLibRelativity.GR.outgoing_coordTime_eq	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	Closed form of the coordinate travel time along an outgoing radial null curve.
+PhysLibRelativity.GR.travelTime_flat	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	Flat-space check: with `M = 0` the travel time is `r₂ − r₁`.
+PhysLibRelativity.GR.tendsto_travelTime_horizon	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	For `M > 0` the coordinate travel time out to a fixed radius `r₂ > 2M` diverges as the emission radius approaches the horizon from outside.
+PhysLibRelativity.GR.arrival_sub_arrival	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	Two outgoing rays from `r₁` to `r₂`, emitted `Δ` apart in coordinate time, arrive `Δ` apart: the coordinate travel time depends only on the radii (the metric is static).
+PhysLibRelativity.GR.redshift_ratio	theorem	docs/PhysLibRelativity/GR/SchwarzschildRadialNull.md	PhysLibRelativity/GR/SchwarzschildRadialNull.lean	Gravitational redshift between static observers.
+PhysLibRelativity.SR.coordinateGapBound	theorem	docs/PhysLibRelativity/SR.md	PhysLibRelativity/SR.lean	In exact common length units, a receiver and a light front can close at most twice the light-travel distance over an interval.
+PhysLibRelativity.SR.notReachedOfTooLittleAdvance	theorem	docs/PhysLibRelativity/SR.md	PhysLibRelativity/SR.lean	The corresponding discrete early-rejection rule.
+PhysLibRelativity.SR.one_sub_mul_pos	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	
+PhysLibRelativity.SR.doppler_general	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	**Doppler shift in any direction.**
+PhysLibRelativity.SR.aberration	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	**Aberration of light.** If the ray makes direction cosine `c = cos θ` with the boost axis, then in the boosted frame its direction cosine is `(c − β)/(1 − βc)`.
+PhysLibRelativity.SR.transverse_unchanged	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	Spatial components perpendicular to the boost axis are unchanged.
+PhysLibRelativity.SR.sin_aberration	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	The transverse direction component (`sin θ` times the transverse unit direction) scales by `1/(γ(1 − β cos θ))`, the reciprocal of the Doppler factor.
+PhysLibRelativity.SR.abs_aberration_le	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	The aberrated direction cosine is a cosine.
+PhysLibRelativity.SR.aberration_halfAngle	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	**Half-angle form of aberration:** `tan²(θ'/2) = ((1 + β)/(1 − β)) tan²(θ/2)`, with `tan²(θ/2) = (1 − cos θ)/(1 + cos θ)`.
+PhysLibRelativity.SR.headlight	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	**Headlight effect.** A ray at right angles to the boost axis in the original frame (`kⁱ = 0`) has direction cosine `−β` in the boosted frame: it is tilted towards `−i`, the direction in which the original frame moves as seen from the boosted one.
+PhysLibRelativity.SR.hypT	def	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	Coordinate time along the hyperbolic worldline, as a function of proper time.
+PhysLibRelativity.SR.hypX	def	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	Coordinate position along the hyperbolic worldline, as a function of proper time.
+PhysLibRelativity.SR.hypX_sq_sub_hypT_sq	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.hasDerivAt_hypT	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.hasDerivAt_hypX	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.fourVelocity_norm	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	The four-velocity `(cosh aτ, sinh aτ)` is a unit timelike vector: `τ` is proper time.
+PhysLibRelativity.SR.hasDerivAt_fourVelocity_t	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.hasDerivAt_fourVelocity_x	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.fourAcceleration_norm	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	The four-acceleration `(a sinh aτ, a cosh aτ)` has Minkowski norm `-a²` in signature `(+,-)`, i.e.
+PhysLibRelativity.SR.fourVelocity_orthogonal_fourAcceleration	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.abs_coordVelocity_lt_one	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	The coordinate velocity `dx/dt = tanh(aτ)` is below the speed of light.
+PhysLibRelativity.SR.hypX_sub_hypT	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	The null coordinate `x − t` along the worldline.
+PhysLibRelativity.SR.hypX_add_hypT	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.hypX_sub_hypT_pos	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
+PhysLibRelativity.SR.ReceivesRightRay	def	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	A right-moving light ray from the event `(t₀, x₀)` reaches the observer at proper time `τ`: the worldline point is `(t₀ + s, x₀ + s)` for some `s ≥ 0`.
+PhysLibRelativity.SR.receivesRightRay_iff	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	Exact reception time of a right-moving light ray by the uniformly accelerated observer.
+PhysLibRelativity.SR.InCausalPast	def	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	The event `(t₀, x₀)` is in the causal past of the worldline point at proper time `τ`.
+PhysLibRelativity.SR.causalPast_iff	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	**Rindler horizon.** An event can influence the uniformly accelerated observer (lies in the causal past of some point of the worldline) iff `t₀ < x₀`.
+PhysLibRelativity.SR.addVel	def	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	Relativistic (collinear) velocity addition, `c = 1`.
+PhysLibRelativity.SR.one_add_mul_pos	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.one_sub_addVel_sq	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.one_sub_sq_pos	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.abs_addVel_lt_one	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	Adding two sub-light speeds gives a sub-light speed.
+PhysLibRelativity.SR.γ_addVel	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.boost_smul_boost_smul	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Velocity addition.** Two collinear boosts act on a Lorentz vector as one boost with the relativistically added velocity.
+PhysLibRelativity.SR.eq_of_smul_eq	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	Lorentz-group elements are determined by their action on Lorentz vectors.
+PhysLibRelativity.SR.boost_mul_boost	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Velocity addition** as an identity in the Lorentz group.
+PhysLibRelativity.SR.abs_tanh_lt_one	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.tanh_add'	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	The hyperbolic tangent addition formula.
+PhysLibRelativity.SR.boost_tanh_mul_boost_tanh	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Rapidities add** under composition of collinear boosts.
+PhysLibRelativity.SR.γ_mul_one_sub_sq	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.time_dilation	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Time dilation.** An event on the worldline `xⁱ = β t` (other coordinates arbitrary) of a clock moving at speed `β` along axis `i` has rest-frame time `t/γ` and rest-frame position `0` along `i`.
+PhysLibRelativity.SR.γ_pos	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.length_contraction	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Length contraction.** For two events simultaneous in the lab frame, the separation along the boost axis in the moving (rest) frame is `γ` times the lab separation.
+PhysLibRelativity.SR.length_contraction_lab	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.relativity_of_simultaneity	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Relativity of simultaneity.** Lab-simultaneous events separated by `Δx` along the boost axis have rest-frame time difference `−γβΔx`, nonzero whenever `β ≠ 0` and `Δx ≠ 0`.
+PhysLibRelativity.SR.relativity_of_simultaneity_ne	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.γ_mul_one_sub	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	The Doppler factor: `γ(1 − β) = √((1 − β)/(1 + β))`.
+PhysLibRelativity.SR.γ_mul_one_add	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	
+PhysLibRelativity.SR.doppler_forward	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Relativistic Doppler shift (forward).** A null wave vector along `+i` (`kⁱ = k⁰ = ω`) has frequency `√((1 − β)/(1 + β)) ω` in a frame moving at `β` along `+i` (redshift for a receding observer).
+PhysLibRelativity.SR.doppler_backward	theorem	docs/PhysLibRelativity/SR/Kinematics.md	PhysLibRelativity/SR/Kinematics.lean	**Relativistic Doppler shift (backward).** A null wave vector along `−i` (`kⁱ = −k⁰`) has frequency `√((1 + β)/(1 − β)) ω` in a frame moving at `β` along `+i` (blueshift for an approaching observer).
+PhysLibRelativity.SR.entry_eq_smul_basis	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	Matrix entries of a Lorentz transformation as components of its action on basis vectors.
+PhysLibRelativity.SR.boost_mul_boost_apply_ij	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	
+PhysLibRelativity.SR.boost_mul_boost_apply_ji	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	
+PhysLibRelativity.SR.γ_ne_zero	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	
+PhysLibRelativity.SR.boost_mul_boost_not_symm	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	The product of two non-collinear boosts is not symmetric.
+PhysLibRelativity.SR.boost_mul_boost_ne_boost	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	The product of two non-collinear boosts is not a boost along any axis.
+PhysLibRelativity.SR.boost_mul_boost_ne_comm	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	Non-collinear boosts do not commute.
+PhysLibRelativity.SR.inv_boost_mul_boost_smul_time	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	The four-velocity of the doubly boosted frame relative to the original frame, from `(B_i(β₁) B_j(β₂))⁻¹ e₀ = B_j(−β₂) B_i(−β₁) e₀`.
+PhysLibRelativity.SR.inv_γ_sq	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	
+PhysLibRelativity.SR.composite_velocity_speed_eq	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	Both orders of composition give the same speed: `(β₁/γ₂)² + β₂² = β₁² + (β₂/γ₁)²`.
+PhysLibRelativity.SR.composite_velocity_ne	theorem	docs/PhysLibRelativity/SR/ThomasWigner.md	PhysLibRelativity/SR/ThomasWigner.lean	… but different directions: the component along `i` is `β₁/γ₂` in one order and `β₁` in the other, and these differ whenever both speeds are nonzero.

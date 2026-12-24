@@ -198,6 +198,7 @@ Start here to look up what this library proves without running Lean or opening a
 
 - The statement in the first code block is printed by Lean from the compiled library, with every variable
   and every hypothesis, also those that the source file declares once with `variable`. It is what is proved.
+- `⋯` in a statement stands for a proof that Lean leaves out when it prints, never for a missing hypothesis.
 - *Hypotheses* repeats the arguments that are propositions. A structure among the other arguments can carry
   more assumptions: they are the fields shown in its own entry.
 - The text above the statement is the docstring from the source, a summary for readers. Where the two
