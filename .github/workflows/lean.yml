@@ -21,19 +21,14 @@ jobs:
       # Checks every declaration in the library; fails on sorry, native_decide or custom axioms.
       - name: Check no sorry / extra axioms
         run: lake env lean scripts/CheckAxioms.lean
-      # docs/ is written from the compiled library; this fails if it is not what the library says now.
+      # docs/ is written from the compiled library. This fails if it is not what the library says now, and
+      # prints the change that is missing as a patch.
       - name: Check that docs/ is up to date
-        id: docs
         run: |
           lake env lean --run scripts/AgentDocs.lean
           git add -A docs
-          git diff --cached --stat --exit-code docs || {
-            echo "::error::docs/ is out of date. Run 'lake env lean --run scripts/AgentDocs.lean' and commit docs/, or download it from this run (artifact 'docs')."
+          git diff --cached --quiet docs || {
+            git --no-pager diff --cached --no-color docs
+            echo "::error::docs/ is out of date. Run 'lake env lean --run scripts/AgentDocs.lean' and commit docs/."
             exit 1
           }
-      - name: Offer the up-to-date docs/
-        if: failure() && steps.docs.conclusion == 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: docs
-          path: docs/
