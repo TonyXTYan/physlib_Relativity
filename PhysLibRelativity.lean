@@ -6,5 +6,6 @@ import PhysLibRelativity.SR.HyperbolicMotion
 import PhysLibRelativity.GR
 import PhysLibRelativity.GR.SchwarzschildRadialNull
 import PhysLibRelativity.GR.SchwarzschildOrbits
+import PhysLibRelativity.GR.RadialRay
 import PhysLibRelativity.GR.RayFate
 import PhysLibRelativity.GR.PhyslibSchwarzschild
