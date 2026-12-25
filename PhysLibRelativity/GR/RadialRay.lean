@@ -99,13 +99,12 @@ lemma cutForce_bound (M L : ℝ) {ε : ℝ} (hε : 0 < ε) :
 lemma cutForce_lipschitz (M L : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ K : ℝ≥0, LipschitzWith K (cutForce M L ε) := by
   set K : ℝ := L ^ 2 * (12 * |M| / ε ^ 5 + 3 / ε ^ 4)
   have hK : 0 ≤ K := by positivity
-  have h1 : LipschitzOnWith ⟨K, hK⟩ (fun x => -(dVeffNull M L x / 2)) (Ici ε) := by
-    refine (convex_Ici ε).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+  have h1 : LipschitzOnWith K.toNNReal (fun x => -(dVeffNull M L x / 2)) (Ici ε) := by
+    refine (convex_Ici ε).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
       (fun x hx => (hasDerivAt_force M L (hε.trans_le hx)).hasDerivWithinAt) (fun y hy => ?_)
     have hy : ε ≤ y := hy
     have hy0 : 0 < y := hε.trans_le hy
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs]
-    change _ ≤ K
+    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs, Real.coe_toNNReal K hK]
     have h2 : L ^ 2 * (12 * M - 3 * y) / y ^ 5 = L ^ 2 * (12 * M / y ^ 5 - 3 / y ^ 4) := by field_simp
     rw [h2, abs_mul, abs_of_nonneg (sq_nonneg L)]
     refine mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add ?_ ?_)) (sq_nonneg L)
@@ -113,7 +112,7 @@ lemma cutForce_lipschitz (M L : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ K : ℝ≥0
         abs_of_pos (by norm_num : (0 : ℝ) < 12)]
       gcongr
     · rw [abs_of_pos (by positivity)]; gcongr
-  refine ⟨⟨K, hK⟩ * 1, ?_⟩
+  refine ⟨K.toNNReal * 1, ?_⟩
   have h3 : LipschitzOnWith (1 : ℝ≥0) (fun x : ℝ => max x ε) univ :=
     (LipschitzWith.id.max_const ε).lipschitzOnWith
   have h4 := h1.comp h3 (fun x _ => le_max_right x ε)
@@ -170,9 +169,13 @@ lemma exists_second_order {g : ℝ → ℝ} {K : ℝ≥0} {C : ℝ} (hg : Lipsch
   refine ⟨fun l => (α l).1, fun l => k⁻¹ * (α l).2, by simp [hα0], by simp [hα0, hk0.ne'],
     fun l h1 h2 => ?_⟩
   have hd : HasDerivAt α (F (α l)) l := (hα l ⟨h1.le, h2.le⟩).hasDerivAt (Icc_mem_nhds h1 h2)
+  have hd1 : HasDerivAt (fun x => (α x).1) (k⁻¹ * (α l).2) l := by
+    simpa using hd.hasFDerivAt.fst.hasDerivAt
+  have hd2 : HasDerivAt (fun x => (α x).2) (k * g (α l).1) l := by
+    simpa using hd.hasFDerivAt.snd.hasDerivAt
   constructor
-  · exact hd.fst
-  · refine (hd.snd.const_mul k⁻¹).congr_deriv ?_
+  · exact hd1
+  · refine (hd2.const_mul k⁻¹).congr_deriv ?_
     change k⁻¹ * (k * g (α l).1) = _
     rw [← mul_assoc, inv_mul_cancel₀ hk0.ne', one_mul]
 
@@ -281,9 +284,11 @@ theorem exists_maximal {B : ℝ} (h : RayTo M L E r v T)
       ∀ᶠ x in 𝓝 l, p x = (r' x, v' x) := by
     intro l hl hlT
     rcases hl.eq_or_lt with rfl | hl
-    · exact ⟨r, v, T, h, h.life, (Iio_mem_nhds h.life).mono fun x hx => hpr x hx⟩
+    · exact ⟨r, v, T, h, h.life, by
+        filter_upwards [Iio_mem_nhds h.life] with x hx using hpr x hx⟩
     · obtain ⟨T', ⟨r', v', h1, h2, h3⟩, h4⟩ := exists_lt_of_lt_csSup ⟨T, hTA⟩ hlT
-      exact ⟨r', v', T', h1, h4, (Ioo_mem_nhds hl h4).mono fun x hx => hp x T' r' v' h1 h2 h3 hx.1.le hx.2⟩
+      exact ⟨r', v', T', h1, h4, by
+        filter_upwards [Ioo_mem_nhds hl h4] with x hx using hp x T' r' v' h1 h2 h3 hx.1.le hx.2⟩
   have hT0 : T ≤ sSup A := le_csSup hA hTA
   have hp00 : p 0 = (r 0, v 0) := hpr 0 h.life
   refine ⟨fun l => (p l).1, fun l => (p l).2, sSup A, ⟨⟨h.life.trans_le hT0, ?_, ?_, ?_, ?_⟩, ?_⟩, hT0,
