@@ -1,8 +1,8 @@
 # PhysLibRelativity: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-106 theorems and 14 definitions (with structures and instances) in
-9 files.
+134 theorems and 17 definitions (with structures and instances) in
+10 files.
 
 **How to find something**
 
@@ -36,7 +36,8 @@ they are out of date.
 `GR/`
 
 - [Link to Physlib's Schwarzschild metric](PhysLibRelativity/GR/PhyslibSchwarzschild.md): `PhysLibRelativity.GR.PhyslibSchwarzschild`, 7 theorems, 0 definitions
-- [Where a light ray in the Schwarzschild exterior ends up](PhysLibRelativity/GR/RayFate.md): `PhysLibRelativity.GR.RayFate`, 13 theorems, 1 definition
+- [Light rays on a finite stretch of affine parameter](PhysLibRelativity/GR/RadialRay.md): `PhysLibRelativity.GR.RadialRay`, 18 theorems, 3 definitions
+- [Where a light ray in the Schwarzschild exterior ends up](PhysLibRelativity/GR/RayFate.md): `PhysLibRelativity.GR.RayFate`, 23 theorems, 1 definition
 - [Orbits in the Schwarzschild exterior: photon sphere and ISCO](PhysLibRelativity/GR/SchwarzschildOrbits.md): `PhysLibRelativity.GR.SchwarzschildOrbits`, 18 theorems, 5 definitions
 - [Radial light rays in the Schwarzschild exterior](PhysLibRelativity/GR/SchwarzschildRadialNull.md): `PhysLibRelativity.GR.SchwarzschildRadialNull`, 11 theorems, 3 definitions
 

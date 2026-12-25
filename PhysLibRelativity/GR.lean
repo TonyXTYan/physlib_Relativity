@@ -12,6 +12,9 @@ GR reference modules.
 * `PhysLibRelativity.GR.SchwarzschildOrbits` : photon sphere, critical impact parameter,
   circular orbits, exact Kepler law, the ISCO and the marginally bound orbit.
 
+* `PhysLibRelativity.GR.RadialRay` : light rays on a finite stretch of affine parameter: existence from every
+  start, uniqueness, and the continuation to a maximal ray, which can only end at `r = 0`.
+
 * `PhysLibRelativity.GR.RayFate` : whether a light ray escapes or falls in, followed in time.
 
 * `PhysLibRelativity.GR.PhyslibSchwarzschild` : the radial equations above derived from Physlib's

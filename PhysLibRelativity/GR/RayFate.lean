@@ -2,8 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhysLibRelativity.GR.SchwarzschildOrbits
-import Mathlib.Analysis.Calculus.MeanValue
+import PhysLibRelativity.GR.RadialRay
 
 /-!
 # Where a light ray in the Schwarzschild exterior ends up
@@ -13,22 +12,228 @@ The barrier `V` peaks at `r = 3m` with height `L²/27m²`, so everything turns o
 above `27 m²`, and on which side of the peak the ray starts. The theorems follow the ray in time; they do not
 only look at the potential. GRKit's `Schwarzschild::launch` decides by the same cases.
 
-**Rays that fall in are not covered yet.** `Ray` asks for `r > 0` at every affine parameter `l ≥ 0`, and a ray
-that falls in reaches `r = 0` at a finite one. So no ray satisfies the hypotheses of `Ray.absorbed_of_sub`,
-`Ray.absorbed_of_super` and `Ray.stays_inside`, and these three say nothing about light.
+**Rays that escape** last for every affine parameter `l ≥ 0`: `Ray`, `Ray.escapes_of_sub`,
+`Ray.escapes_of_super`, `Ray.stays_outside`.
+
+**Rays that fall in** reach `r = 0` at a finite affine parameter, so they are rays on `[0, T)` (`RayTo`).
+`RayTo.absorbed_of_sub` and `RayTo.absorbed_of_super` take any such piece of a ray, however short, follow it as
+far as it goes, and prove that it passes every radius below its start, the horizon included, and ends at
+`r = 0`. `RayTo.stays_inside` holds along any piece. `absorbed_sub` and `absorbed_super` say the same from the
+start data alone, so the hypotheses are met by a ray from every such start; `example_sub` and `example_super`
+are two starts in numbers.
 -/
 
 namespace PhysLibRelativity.GR.RayFate
 
-open Real Set
+open Real Set Filter Topology
 
-/-- A ray for affine parameter `l ≥ 0`: the second-order equation, and the energy at the start. It has
-`r > 0` for all `l ≥ 0`, which leaves out every ray that falls in. -/
+/-- A ray that lasts for every affine parameter `l ≥ 0`: the second-order equation, and the energy at the start.
+Rays that escape are of this kind. Rays that fall in are not (`Ray.false_of_sub`, `Ray.false_of_super`): they
+reach `r = 0` at a finite `l`, and are covered by `RayTo`. -/
 structure Ray (M L E : ℝ) (r v : ℝ → ℝ) : Prop where
   pos : ∀ l, 0 ≤ l → 0 < r l
   dr : ∀ l, 0 ≤ l → HasDerivAt r (v l) l
   dv : ∀ l, 0 ≤ l → HasDerivAt v (-(dVeffNull M L (r l) / 2)) l
   start : v 0 ^ 2 = E ^ 2 - VeffNull M L (r 0)
+
+/-- Any stretch of a ray that lasts for ever is a ray on that stretch. -/
+lemma Ray.rayTo {M L E T : ℝ} {r v : ℝ → ℝ} (h : Ray M L E r v) (hT : 0 < T) : RayTo M L E r v T :=
+  ⟨hT, fun l h0 _ => h.pos l h0, fun l h0 _ => h.dr l h0, fun l h0 _ => h.dv l h0, h.start⟩
+
+/-! ### Rays that fall in -/
+
+namespace RayTo
+
+variable {M L E T : ℝ} {r v : ℝ → ℝ}
+
+/-- **Above the critical impact parameter a ray that starts inside the photon sphere stays inside**, for as long
+as it lasts. -/
+theorem stays_inside (h : RayTo M L E r v T) (hM : 0 < M) (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2)
+    (hr : r 0 < 3 * M) {l : ℝ} (hl : 0 ≤ l) (hT : l < T) : r l < 3 * M := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨x, hx, hx0⟩ := intermediate_value_Icc hl (h.contR hT) ⟨hr.le, hc⟩
+  have h1 := h.energy hx.1 (hx.2.trans_lt hT)
+  rw [hx0] at h1
+  have h2 := photonSphere_forbidden_of_gt (L := L) hM hb
+  nlinarith [sq_nonneg (v x)]
+
+/-- Below the critical impact parameter an ingoing ray stays ingoing, at a rate of at least
+`√(E² − L²/27M²)`. -/
+lemma rate_of_sub (h : RayTo M L E r v T) (hM : 0 < M) (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0)
+    {l : ℝ} (hl : 0 ≤ l) (hT : l < T) : √(E ^ 2 - L ^ 2 / (27 * M ^ 2)) ≤ -v l := by
+  have hgap : 0 < E ^ 2 - L ^ 2 / (27 * M ^ 2) := by
+    rw [sub_pos, div_lt_iff₀ (by positivity)]; linarith
+  have hv2 : ∀ l, 0 ≤ l → l < T → E ^ 2 - L ^ 2 / (27 * M ^ 2) ≤ v l ^ 2 := by
+    intro l hl hT
+    rw [h.energy hl hT]; have := VeffNull_le (L := L) hM (h.pos l hl hT); linarith
+  have hv : v l < 0 := by
+    by_contra hc
+    push Not at hc
+    obtain ⟨x, hx, hx0⟩ := intermediate_value_Icc hl (h.contV hT) ⟨h0.le, hc⟩
+    have := hv2 x hx.1 (hx.2.trans_lt hT); rw [hx0] at this; linarith
+  exact (sqrt_le_left (by linarith)).mpr (by rw [neg_sq]; exact hv2 l hl hT)
+
+/-- Below the critical impact parameter an ingoing ray lasts at most `r(0)/√(E² − L²/27M²)`. -/
+theorem life_le_of_sub (h : RayTo M L E r v T) (hM : 0 < M) (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2)
+    (h0 : v 0 < 0) : T ≤ r 0 / √(E ^ 2 - L ^ 2 / (27 * M ^ 2)) := by
+  have hgap : 0 < E ^ 2 - L ^ 2 / (27 * M ^ 2) := by
+    rw [sub_pos, div_lt_iff₀ (by positivity)]; linarith
+  have hrate := fun l (hl : 0 ≤ l) (hT : l < T) => h.rate_of_sub hM hb h0 hl hT
+  set c := √(E ^ 2 - L ^ 2 / (27 * M ^ 2))
+  have hc : 0 < c := sqrt_pos.mpr hgap
+  by_contra hlt
+  push Not at hlt
+  have hx : 0 ≤ r 0 / c := div_nonneg (h.pos 0 le_rfl h.life).le hc.le
+  have h1 := growth_on (f := fun x => -r x) (f' := fun x => -v x) hx
+    (fun x hx => (h.dr x hx.1 (hx.2.trans_lt hlt)).neg) (fun x hx => hrate x hx.1 (hx.2.trans_lt hlt))
+  rw [sub_zero, mul_div_cancel₀ _ hc.ne'] at h1
+  have := h.pos _ hx hlt
+  linarith
+
+/-- Above the critical impact parameter the rays from a start inside the photon sphere last at most a time that
+depends only on `M`, `L`, `E` and the first velocity. -/
+theorem exists_life_le_of_super (hM : 0 < M) (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (v₀ : ℝ) :
+    ∃ B, ∀ T r v, RayTo M L E r v T → r 0 < 3 * M → v 0 = v₀ → T ≤ B := by
+  -- the ray keeps a fixed distance from 3m, because the potential there exceeds E² by a fixed amount
+  have hcont : ContinuousAt (VeffNull M L) (3 * M) :=
+    (hasDerivAt_VeffNull (by positivity)).continuousAt
+  have hev := hcont.eventually (lt_mem_nhds (photonSphere_forbidden_of_gt (L := L) hM hb))
+  obtain ⟨δ, hδ, hδ'⟩ := Metric.eventually_nhds_iff.mp hev
+  have hL : 0 < L ^ 2 := lt_of_le_of_lt (by positivity) hb
+  set k := L ^ 2 * δ / (3 * M) ^ 4 with hk
+  have hkpos : 0 < k := by positivity
+  set a := (|v₀| + 1) / k
+  have ha : 0 ≤ a := by positivity
+  refine ⟨a + 3 * M, fun T r v h hr hv0 => ?_⟩
+  by_contra hlt
+  push Not at hlt
+  have hfar : ∀ l, 0 ≤ l → l < T → r l ≤ 3 * M - δ := by
+    intro l hl hT
+    by_contra hcl
+    push Not at hcl
+    have h1 := h.stays_inside hM hb hr hl hT
+    have h2 := hδ' (y := r l) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith)
+    have h3 := h.energy hl hT
+    nlinarith [sq_nonneg (v l)]
+  have hacc : ∀ l, 0 ≤ l → l < T → k ≤ -(-(dVeffNull M L (r l) / 2)) := by
+    intro l hl hT
+    have h1 := hfar l hl hT
+    have h2 := h.pos l hl hT
+    rw [dVeffNull_eq, hk, ← neg_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    have h3 : r l ^ 4 ≤ (3 * M) ^ 4 := pow_le_pow_left₀ h2.le (by linarith) 4
+    have h4 : L ^ 2 * δ ≤ -(L ^ 2 * (r l - 3 * M)) := by nlinarith
+    exact mul_le_mul h4 h3 (by positivity) (le_trans (by positivity) h4)
+  -- so ṙ falls at least linearly, is below −1 after the time a, and r cannot stay positive
+  have hv : ∀ l, 0 ≤ l → l < T → v l ≤ v₀ - k * l := by
+    intro l hl hT
+    have := growth_on (f := fun x => -v x) hl (fun x hx => (h.dv x hx.1 (hx.2.trans_lt hT)).neg)
+      (fun x hx => hacc x hx.1 (hx.2.trans_lt hT))
+    simp only [sub_zero, hv0] at this; linarith
+  have hv1 : ∀ l, a ≤ l → l < T → 1 ≤ -v l := by
+    intro l hl hT
+    have h1 := hv l (ha.trans hl) hT
+    have h2 : k * a = |v₀| + 1 := by simp only [a]; field_simp
+    have h3 := mul_le_mul_of_nonneg_left hl hkpos.le
+    have := le_abs_self v₀; linarith
+  have h5 := growth_on (f := fun x => -r x) (f' := fun x => -v x) (a := a) (b := a + 3 * M) (c := 1)
+    (by linarith) (fun x hx => (h.dr x (ha.trans hx.1) (hx.2.trans_lt hlt)).neg)
+    (fun x hx => hv1 x hx.1 (hx.2.trans_lt hlt))
+  have h6 := h.pos (a + 3 * M) (by positivity) hlt
+  have h7 := h.stays_inside hM hb hr ha (by linarith)
+  linarith
+
+/-- **Below the critical impact parameter an ingoing ray falls in.** Any piece of such a ray, on `[0, T)`,
+continues to a maximal one, on `[0, T')`. That one passes every radius between its start and `r = 0`, the horizon
+`r = 2M` included, and tends to `r = 0`. It lasts at most `r(0)/√(E² − L²/27M²)`. -/
+theorem absorbed_of_sub (h : RayTo M L E r v T) (hM : 0 < M) (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2)
+    (h0 : v 0 < 0) :
+    ∃ r' v' T', MaximalRay M L E r' v' T' ∧ T ≤ T' ∧ (∀ l, l < T → r' l = r l ∧ v' l = v l) ∧
+      (∃ l, 0 ≤ l ∧ l < T' ∧ r' l ≤ 2 * M) ∧ (∀ ρ, 0 < ρ → ρ ≤ r 0 → ∃ l, 0 ≤ l ∧ l < T' ∧ r' l = ρ) ∧
+      Tendsto r' (𝓝[<] T') (𝓝 0) ∧ T' ≤ r 0 / √(E ^ 2 - L ^ 2 / (27 * M ^ 2)) := by
+  obtain ⟨r', v', T', h1, h2, h3⟩ := h.exists_maximal
+    (B := r 0 / √(E ^ 2 - L ^ 2 / (27 * M ^ 2))) (fun T' r' v' h1 h2 h3 => by
+      rw [← h2]; exact h1.life_le_of_sub hM hb (h3 ▸ h0))
+  have hr0 := (h3 0 h.life).1
+  have hv0 := (h3 0 h.life).2
+  have h0' : v' 0 < 0 := by rw [hv0]; exact h0
+  refine ⟨r', v', T', h1, h2, h3, h1.crosses hM, fun ρ hρ hρr => h1.reaches hρ (by rw [hr0]; exact hρr),
+    h1.tendsto_zero le_rfl h1.life fun l hl hT => ?_, by
+      rw [← hr0]; exact h1.toRayTo.life_le_of_sub hM hb h0'⟩
+  have := h1.toRayTo.rate_of_sub hM hb h0' hl hT
+  linarith [sqrt_nonneg (E ^ 2 - L ^ 2 / (27 * M ^ 2))]
+
+/-- **Above the critical impact parameter every ray that starts inside the photon sphere falls in**, the outgoing
+ones after turning back below `3M`. Any piece of such a ray, on `[0, T)`, continues to a maximal one, on
+`[0, T')`. That one stays inside `3M`, passes every radius between its start and `r = 0`, the horizon `r = 2M`
+included, and tends to `r = 0`. -/
+theorem absorbed_of_super (h : RayTo M L E r v T) (hM : 0 < M) (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2)
+    (hr : r 0 < 3 * M) :
+    ∃ r' v' T', MaximalRay M L E r' v' T' ∧ T ≤ T' ∧ (∀ l, l < T → r' l = r l ∧ v' l = v l) ∧
+      (∃ l, 0 ≤ l ∧ l < T' ∧ r' l ≤ 2 * M) ∧ (∀ ρ, 0 < ρ → ρ ≤ r 0 → ∃ l, 0 ≤ l ∧ l < T' ∧ r' l = ρ) ∧
+      Tendsto r' (𝓝[<] T') (𝓝 0) ∧ ∀ l, 0 ≤ l → l < T' → r' l < 3 * M := by
+  obtain ⟨B, hB⟩ := exists_life_le_of_super (E := E) hM hb (v 0)
+  obtain ⟨r', v', T', h1, h2, h3⟩ := h.exists_maximal
+    (B := B) (fun T' r' v' h1 h2 h3 => hB T' r' v' h1 (h2 ▸ hr) h3)
+  have hr0 := (h3 0 h.life).1
+  have hr' : r' 0 < 3 * M := by rw [hr0]; exact hr
+  have hin := fun l (hl : 0 ≤ l) (hT : l < T') => h1.toRayTo.stays_inside hM hb hr' hl hT
+  have hreach := fun ρ (hρ : 0 < ρ) (hρr : ρ ≤ r 0) => h1.reaches hρ (by rw [hr0]; exact hρr)
+  -- somewhere on the way to half its first radius the ray moves inwards, and from then on it always does
+  have hpos := h.pos 0 le_rfl h.life
+  obtain ⟨b, hb0, hbT, hbr⟩ := hreach (r 0 / 2) (half_pos hpos) (by linarith)
+  have hx : ∃ x, 0 ≤ x ∧ x < T' ∧ v' x ≤ 0 := by
+    by_contra hc
+    push Not at hc
+    have := growth_on (f := r') (c := 0) hb0 (fun x hx => h1.dr x hx.1 (hx.2.trans_lt hbT))
+      (fun x hx => (hc x hx.1 (hx.2.trans_lt hbT)).le)
+    linarith
+  obtain ⟨x, hx0, hxT, hxv⟩ := hx
+  refine ⟨r', v', T', h1, h2, h3, h1.crosses hM, hreach, h1.tendsto_zero hx0 hxT fun l hl hT => ?_, hin⟩
+  have h4 := growth_on (f := fun y => -v' y) (c := 0) hl
+    (fun y hy => (h1.dv y (hx0.trans hy.1) (hy.2.trans_lt hT)).neg) (fun y hy => by
+      have h5 := hin y (hx0.trans hy.1) (hy.2.trans_lt hT)
+      have h6 := h1.pos y (hx0.trans hy.1) (hy.2.trans_lt hT)
+      rw [dVeffNull_eq, ← neg_div]
+      exact div_nonneg (by nlinarith [sq_nonneg L]) (by positivity))
+  linarith
+
+end RayTo
+
+/-- **From the start data alone, below the critical impact parameter**: every start with `r₀ > 0`, `v₀ < 0` and
+`v₀² = E² − V(r₀)` has a ray, and that ray passes the horizon and ends at `r = 0`. -/
+theorem absorbed_sub {M L E r₀ v₀ : ℝ} (hM : 0 < M) (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (hr : 0 < r₀)
+    (hv : v₀ < 0) (hE : v₀ ^ 2 = E ^ 2 - VeffNull M L r₀) :
+    ∃ r v T, MaximalRay M L E r v T ∧ r 0 = r₀ ∧ v 0 = v₀ ∧ (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * M) ∧
+      Tendsto r (𝓝[<] T) (𝓝 0) := by
+  obtain ⟨r, v, T, h, h1, h2⟩ := exists_rayTo hr hE
+  obtain ⟨r', v', T', h3, -, h4, h5, -, h6, -⟩ := h.absorbed_of_sub hM hb (by rw [h2]; exact hv)
+  exact ⟨r', v', T', h3, (h4 0 h.life).1.trans h1, (h4 0 h.life).2.trans h2, h5, h6⟩
+
+/-- **From the start data alone, above the critical impact parameter**: every start with `0 < r₀ < 3M` and
+`v₀² = E² − V(r₀)`, ingoing or outgoing, has a ray, and that ray passes the horizon and ends at `r = 0`. -/
+theorem absorbed_super {M L E r₀ v₀ : ℝ} (hM : 0 < M) (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : 0 < r₀)
+    (hr3 : r₀ < 3 * M) (hE : v₀ ^ 2 = E ^ 2 - VeffNull M L r₀) :
+    ∃ r v T, MaximalRay M L E r v T ∧ r 0 = r₀ ∧ v 0 = v₀ ∧ (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * M) ∧
+      Tendsto r (𝓝[<] T) (𝓝 0) := by
+  obtain ⟨r, v, T, h, h1, h2⟩ := exists_rayTo hr hE
+  obtain ⟨r', v', T', h3, -, h4, h5, -, h6, -⟩ := h.absorbed_of_super hM hb (by rw [h1]; exact hr3)
+  exact ⟨r', v', T', h3, (h4 0 h.life).1.trans h1, (h4 0 h.life).2.trans h2, h5, h6⟩
+
+/-- A start in numbers for `absorbed_sub`: `M = 1`, `L = 9`, `E = 7/4`, so `b = 36/7 ≈ 5.14`, just below
+`3√3 ≈ 5.20`. From `r = 6`, outside the photon sphere, the ray moves in at `ṙ = −5/4` and falls in. -/
+theorem example_sub : ∃ r v T, MaximalRay 1 9 (7 / 4) r v T ∧ r 0 = 6 ∧ v 0 = -(5 / 4) ∧
+    (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * 1) ∧ Tendsto r (𝓝[<] T) (𝓝 0) :=
+  absorbed_sub one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num [VeffNull, lapse])
+
+/-- A start in numbers for `absorbed_super`: `M = 1`, `L = 25`, `E = 9/2`, so `b = 50/9 ≈ 5.56`, above
+`3√3 ≈ 5.20`. From `r = 5/2`, between the horizon and the photon sphere, the ray first moves out at `ṙ = 1/2`,
+turns back below `r = 3` and falls in. -/
+theorem example_super : ∃ r v T, MaximalRay 1 25 (9 / 2) r v T ∧ r 0 = 5 / 2 ∧ v 0 = 1 / 2 ∧
+    (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * 1) ∧ Tendsto r (𝓝[<] T) (𝓝 0) :=
+  absorbed_super one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num [VeffNull, lapse])
+
+/-! ### Rays that last for ever -/
 
 namespace Ray
 
@@ -92,44 +297,19 @@ theorem escapes_of_sub (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : 0 < v 0) :
   have := linear_growth (f := r) h.dr (fun x hx => (sqrt_le_left (hv x hx).le).mpr (hv2 x hx)) hl
   simpa using this
 
-/-- **Applies to no ray, so this is not a result about absorption**: an ingoing ray below the critical impact
-parameter would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every `l ≥ 0`. -/
-theorem absorbed_of_sub (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0) :
-    ∃ l, 0 ≤ l ∧ r l ≤ 2 * M := by
-  by_contra hc
-  push Not at hc
-  have hgap : 0 < E ^ 2 - L ^ 2 / (27 * M ^ 2) := by
-    rw [sub_pos, div_lt_iff₀ (by positivity)]; linarith
-  have hv2 : ∀ l, 0 ≤ l → E ^ 2 - L ^ 2 / (27 * M ^ 2) ≤ v l ^ 2 := by
-    intro l hl
-    rw [h.energy hl]; have := VeffNull_le (L := L) hM (h.pos l hl); linarith
-  have hv : ∀ l, 0 ≤ l → v l < 0 := by
-    intro l hl
-    by_contra hc
-    push Not at hc
-    obtain ⟨x, hx, hx0⟩ := intermediate_value_Icc hl (h.contV.mono Icc_subset_Ici_self) ⟨h0.le, hc⟩
-    have := hv2 x hx.1; rw [hx0] at this; linarith
-  set c := √(E ^ 2 - L ^ 2 / (27 * M ^ 2))
-  have hcpos : 0 < c := sqrt_pos.mpr hgap
-  have hg : ∀ l, 0 ≤ l → -r 0 + c * (l - 0) ≤ -r l := fun l hl =>
-    linear_growth (f := fun x => -r x) (f' := fun x => -v x) (fun x hx => (h.dr x hx).neg)
-      (fun x hx => (sqrt_le_left (by linarith [hv x hx])).mpr (by rw [neg_sq]; exact hv2 x hx)) hl
-  have h1 := hg (r 0 / c) (div_nonneg (h.pos 0 le_rfl).le hcpos.le)
-  have h2 := hc (r 0 / c) (div_nonneg (h.pos 0 le_rfl).le hcpos.le)
-  rw [sub_zero, mul_div_cancel₀ _ hcpos.ne'] at h1
+/-- **No ingoing ray below the critical impact parameter lasts for ever**: it reaches `r = 0` first. -/
+theorem false_of_sub (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0) : False := by
+  have hr := h.pos 0 le_rfl
+  have hT : 0 < r 0 / √(E ^ 2 - L ^ 2 / (27 * M ^ 2)) + 1 := by positivity
+  have := (h.rayTo hT).life_le_of_sub hM hb h0
   linarith
 
-/-- **Applies to no ray** (see `absorbed_of_super`, which has the same hypotheses). It says that above the
-critical impact parameter a ray that starts inside the photon sphere stays below `3m`. -/
-theorem stays_inside (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) {l : ℝ} (hl : 0 ≤ l) :
-    r l < 3 * M := by
-  by_contra hc
-  push Not at hc
-  obtain ⟨x, hx, hx0⟩ := intermediate_value_Icc hl (h.contR.mono Icc_subset_Ici_self) ⟨hr.le, hc⟩
-  have h1 := h.energy hx.1
-  rw [hx0] at h1
-  have h2 := photonSphere_forbidden_of_gt (L := L) hM hb
-  nlinarith [sq_nonneg (v x)]
+/-- **No ray above the critical impact parameter that starts inside the photon sphere lasts for ever**: it
+reaches `r = 0` first. -/
+theorem false_of_super (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) : False := by
+  obtain ⟨B, hB⟩ := RayTo.exists_life_le_of_super (E := E) hM hb (v 0)
+  have := hB _ r v (h.rayTo (by positivity : 0 < |B| + 1)) hr rfl
+  linarith [le_abs_self B]
 
 /-- Above the critical impact parameter a ray that starts outside the photon sphere never reaches `3m`. -/
 theorem stays_outside (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : 3 * M < r 0) {l : ℝ} (hl : 0 ≤ l) :
@@ -141,57 +321,6 @@ theorem stays_outside (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : 3 * M < r 0) {l : 
   rw [hx0] at h1
   have h2 := photonSphere_forbidden_of_gt (L := L) hM hb
   nlinarith [sq_nonneg (v x)]
-
-/-- **Applies to no ray, so this is not a result about absorption**: above the critical impact parameter a ray
-that starts inside the photon sphere would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every
-`l ≥ 0`. -/
-theorem absorbed_of_super (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) :
-    ∃ l, 0 ≤ l ∧ r l ≤ 2 * M := by
-  by_contra hc
-  push Not at hc
-  -- the ray keeps a fixed distance from 3m, because the potential there exceeds E² by a fixed amount
-  have hcont : ContinuousAt (VeffNull M L) (3 * M) :=
-    (hasDerivAt_VeffNull (by positivity)).continuousAt
-  have hev := hcont.eventually (lt_mem_nhds (photonSphere_forbidden_of_gt (L := L) hM hb))
-  obtain ⟨δ, hδ, hδ'⟩ := Metric.eventually_nhds_iff.mp hev
-  have hfar : ∀ l, 0 ≤ l → r l ≤ 3 * M - δ := by
-    intro l hl
-    by_contra hcl
-    push Not at hcl
-    have h1 := h.stays_inside hM hb hr hl
-    have h2 := hδ' (y := r l) (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith)
-    have h3 := h.energy hl
-    nlinarith [sq_nonneg (v l)]
-  have hL : 0 < L ^ 2 := lt_of_le_of_lt (by positivity) hb
-  set k := L ^ 2 * δ / (3 * M) ^ 4 with hk
-  have hkpos : 0 < k := by positivity
-  have hacc : ∀ l, 0 ≤ l → k ≤ -(-(dVeffNull M L (r l) / 2)) := by
-    intro l hl
-    have h1 := hfar l hl
-    have h2 := h.pos l hl
-    rw [dV_eq, hk, ← neg_div, div_le_div_iff₀ (by positivity) (by positivity)]
-    have h3 : r l ^ 4 ≤ (3 * M) ^ 4 := pow_le_pow_left₀ h2.le (by linarith) 4
-    have h4 : L ^ 2 * δ ≤ -(L ^ 2 * (r l - 3 * M)) := by nlinarith
-    exact mul_le_mul h4 h3 (by positivity) (le_trans (by positivity) h4)
-  -- so ṙ falls at least linearly
-  have hv : ∀ l, 0 ≤ l → v l ≤ v 0 - k * l := by
-    intro l hl
-    have := linear_growth (f := fun x => -v x) (fun x hx => (h.dv x hx).neg) hacc hl
-    simp only [sub_zero] at this; linarith
-  -- after the time a it is below −1, and r cannot stay positive
-  set a := (|v 0| + 1) / k
-  have ha : 0 ≤ a := by positivity
-  have hv1 : ∀ l, a ≤ l → 1 ≤ -v l := by
-    intro l hl
-    have h1 := hv l (ha.trans hl)
-    have h2 : k * a = |v 0| + 1 := by simp only [a]; field_simp
-    have h3 := mul_le_mul_of_nonneg_left hl hkpos.le
-    have := le_abs_self (v 0); linarith
-  have h5 := linear_growth (f := fun x => -r x) (f' := fun x => -v x) (a := a) (c := 1)
-    (fun x hx => (h.dr x (ha.trans hx)).neg) hv1 (l := a + r a)
-    (by linarith [h.pos a ha])
-  have h6 := h.pos (a + r a) (by linarith [h.pos a ha])
-  linarith
 
 /-- **Above it every ray that starts outside the photon sphere escapes**, the ingoing ones after turning at
 their periapsis. -/

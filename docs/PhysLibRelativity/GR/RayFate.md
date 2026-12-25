@@ -7,14 +7,21 @@ The barrier `V` peaks at `r = 3m` with height `L²/27m²`, so everything turns o
 above `27 m²`, and on which side of the peak the ray starts. The theorems follow the ray in time; they do not
 only look at the potential. GRKit's `Schwarzschild::launch` decides by the same cases.
 
-**Rays that fall in are not covered yet.** `Ray` asks for `r > 0` at every affine parameter `l ≥ 0`, and a ray
-that falls in reaches `r = 0` at a finite one. So no ray satisfies the hypotheses of `Ray.absorbed_of_sub`,
-`Ray.absorbed_of_super` and `Ray.stays_inside`, and these three say nothing about light.
+**Rays that escape** last for every affine parameter `l ≥ 0`: `Ray`, `Ray.escapes_of_sub`,
+`Ray.escapes_of_super`, `Ray.stays_outside`.
+
+**Rays that fall in** reach `r = 0` at a finite affine parameter, so they are rays on `[0, T)` (`RayTo`).
+`RayTo.absorbed_of_sub` and `RayTo.absorbed_of_super` take any such piece of a ray, however short, follow it as
+far as it goes, and prove that it passes every radius below its start, the horizon included, and ends at
+`r = 0`. `RayTo.stays_inside` holds along any piece. `absorbed_sub` and `absorbed_super` say the same from the
+start data alone, so the hypotheses are met by a ray from every such start; `example_sub` and `example_super`
+are two starts in numbers.
 
 ### `PhysLibRelativity.GR.RayFate.Ray`
 
-A ray for affine parameter `l ≥ 0`: the second-order equation, and the energy at the start. It has
-`r > 0` for all `l ≥ 0`, which leaves out every ray that falls in.
+A ray that lasts for every affine parameter `l ≥ 0`: the second-order equation, and the energy at the start.
+Rays that escape are of this kind. Rays that fall in are not (`Ray.false_of_sub`, `Ray.false_of_super`): they
+reach `r = 0` at a finite `l`, and are covered by `RayTo`.
 
 ```lean
 structure PhysLibRelativity.GR.RayFate.Ray (M L E : ℝ) (r v : ℝ → ℝ) : Prop
@@ -29,6 +36,234 @@ structure Ray (M L E : ℝ) (r v : ℝ → ℝ) : Prop where
   dv : ∀ l, 0 ≤ l → HasDerivAt v (-(dVeffNull M L (r l) / 2)) l
   start : v 0 ^ 2 = E ^ 2 - VeffNull M L (r 0)
 ```
+
+### `PhysLibRelativity.GR.RayFate.Ray.rayTo`
+
+Any stretch of a ray that lasts for ever is a ray on that stretch.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.Ray.rayTo {M L E T : ℝ} {r v : ℝ → ℝ}
+  (h : PhysLibRelativity.GR.RayFate.Ray M L E r v) (hT : 0 < T) :
+  PhysLibRelativity.GR.RayFate.RayTo M L E r v T
+```
+
+Hypotheses:
+
+- `h : PhysLibRelativity.GR.RayFate.Ray M L E r v`
+- `hT : 0 < T`
+
+### Rays that fall in
+
+### `PhysLibRelativity.GR.RayFate.RayTo.stays_inside`
+
+**Above the critical impact parameter a ray that starts inside the photon sphere stays inside**, for as long
+as it lasts.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.RayTo.stays_inside {M L E T : ℝ} {r v : ℝ → ℝ}
+  (h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T) (hM : 0 < M)
+  (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) {l : ℝ} (hl : 0 ≤ l) (hT : l < T) :
+  r l < 3 * M
+```
+
+Hypotheses:
+
+- `h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T`
+- `hM : 0 < M`
+- `hb : 27 * M ^ 2 * E ^ 2 < L ^ 2`
+- `hr : r 0 < 3 * M`
+- `hl : 0 ≤ l`
+- `hT : l < T`
+
+### `PhysLibRelativity.GR.RayFate.RayTo.rate_of_sub`
+
+Below the critical impact parameter an ingoing ray stays ingoing, at a rate of at least
+`√(E² − L²/27M²)`.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.RayTo.rate_of_sub {M L E T : ℝ} {r v : ℝ → ℝ}
+  (h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T) (hM : 0 < M)
+  (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0) {l : ℝ} (hl : 0 ≤ l) (hT : l < T) :
+  √(E ^ 2 - L ^ 2 / (27 * M ^ 2)) ≤ -v l
+```
+
+Hypotheses:
+
+- `h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T`
+- `hM : 0 < M`
+- `hb : L ^ 2 < 27 * M ^ 2 * E ^ 2`
+- `h0 : v 0 < 0`
+- `hl : 0 ≤ l`
+- `hT : l < T`
+
+### `PhysLibRelativity.GR.RayFate.RayTo.life_le_of_sub`
+
+Below the critical impact parameter an ingoing ray lasts at most `r(0)/√(E² − L²/27M²)`.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.RayTo.life_le_of_sub {M L E T : ℝ} {r v : ℝ → ℝ}
+  (h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T) (hM : 0 < M)
+  (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0) : T ≤ r 0 / √(E ^ 2 - L ^ 2 / (27 * M ^ 2))
+```
+
+Hypotheses:
+
+- `h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T`
+- `hM : 0 < M`
+- `hb : L ^ 2 < 27 * M ^ 2 * E ^ 2`
+- `h0 : v 0 < 0`
+
+### `PhysLibRelativity.GR.RayFate.RayTo.exists_life_le_of_super`
+
+Above the critical impact parameter the rays from a start inside the photon sphere last at most a time that
+depends only on `M`, `L`, `E` and the first velocity.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.RayTo.exists_life_le_of_super {M L E : ℝ} (hM : 0 < M)
+  (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (v₀ : ℝ) :
+  ∃ B,
+    ∀ (T : ℝ) (r v : ℝ → ℝ),
+      PhysLibRelativity.GR.RayFate.RayTo M L E r v T → r 0 < 3 * M → v 0 = v₀ → T ≤ B
+```
+
+Hypotheses:
+
+- `hM : 0 < M`
+- `hb : 27 * M ^ 2 * E ^ 2 < L ^ 2`
+
+### `PhysLibRelativity.GR.RayFate.RayTo.absorbed_of_sub`
+
+**Below the critical impact parameter an ingoing ray falls in.** Any piece of such a ray, on `[0, T)`,
+continues to a maximal one, on `[0, T')`. That one passes every radius between its start and `r = 0`, the horizon
+`r = 2M` included, and tends to `r = 0`. It lasts at most `r(0)/√(E² − L²/27M²)`.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.RayTo.absorbed_of_sub {M L E T : ℝ} {r v : ℝ → ℝ}
+  (h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T) (hM : 0 < M)
+  (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (h0 : v 0 < 0) :
+  ∃ r' v' T',
+    PhysLibRelativity.GR.RayFate.MaximalRay M L E r' v' T' ∧
+      T ≤ T' ∧
+        (∀ l < T, r' l = r l ∧ v' l = v l) ∧
+          (∃ l, 0 ≤ l ∧ l < T' ∧ r' l ≤ 2 * M) ∧
+            (∀ (ρ : ℝ), 0 < ρ → ρ ≤ r 0 → ∃ l, 0 ≤ l ∧ l < T' ∧ r' l = ρ) ∧
+              Filter.Tendsto r' (nhdsWithin T' (Set.Iio T')) (nhds 0) ∧
+                T' ≤ r 0 / √(E ^ 2 - L ^ 2 / (27 * M ^ 2))
+```
+
+Hypotheses:
+
+- `h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T`
+- `hM : 0 < M`
+- `hb : L ^ 2 < 27 * M ^ 2 * E ^ 2`
+- `h0 : v 0 < 0`
+
+### `PhysLibRelativity.GR.RayFate.RayTo.absorbed_of_super`
+
+**Above the critical impact parameter every ray that starts inside the photon sphere falls in**, the outgoing
+ones after turning back below `3M`. Any piece of such a ray, on `[0, T)`, continues to a maximal one, on
+`[0, T')`. That one stays inside `3M`, passes every radius between its start and `r = 0`, the horizon `r = 2M`
+included, and tends to `r = 0`.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.RayTo.absorbed_of_super {M L E T : ℝ} {r v : ℝ → ℝ}
+  (h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T) (hM : 0 < M)
+  (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : r 0 < 3 * M) :
+  ∃ r' v' T',
+    PhysLibRelativity.GR.RayFate.MaximalRay M L E r' v' T' ∧
+      T ≤ T' ∧
+        (∀ l < T, r' l = r l ∧ v' l = v l) ∧
+          (∃ l, 0 ≤ l ∧ l < T' ∧ r' l ≤ 2 * M) ∧
+            (∀ (ρ : ℝ), 0 < ρ → ρ ≤ r 0 → ∃ l, 0 ≤ l ∧ l < T' ∧ r' l = ρ) ∧
+              Filter.Tendsto r' (nhdsWithin T' (Set.Iio T')) (nhds 0) ∧
+                ∀ (l : ℝ), 0 ≤ l → l < T' → r' l < 3 * M
+```
+
+Hypotheses:
+
+- `h : PhysLibRelativity.GR.RayFate.RayTo M L E r v T`
+- `hM : 0 < M`
+- `hb : 27 * M ^ 2 * E ^ 2 < L ^ 2`
+- `hr : r 0 < 3 * M`
+
+### `PhysLibRelativity.GR.RayFate.absorbed_sub`
+
+**From the start data alone, below the critical impact parameter**: every start with `r₀ > 0`, `v₀ < 0` and
+`v₀² = E² − V(r₀)` has a ray, and that ray passes the horizon and ends at `r = 0`.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.absorbed_sub {M L E r₀ v₀ : ℝ} (hM : 0 < M)
+  (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2) (hr : 0 < r₀) (hv : v₀ < 0)
+  (hE : v₀ ^ 2 = E ^ 2 - PhysLibRelativity.GR.VeffNull M L r₀) :
+  ∃ r v T,
+    PhysLibRelativity.GR.RayFate.MaximalRay M L E r v T ∧
+      r 0 = r₀ ∧
+        v 0 = v₀ ∧
+          (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * M) ∧ Filter.Tendsto r (nhdsWithin T (Set.Iio T)) (nhds 0)
+```
+
+Hypotheses:
+
+- `hM : 0 < M`
+- `hb : L ^ 2 < 27 * M ^ 2 * E ^ 2`
+- `hr : 0 < r₀`
+- `hv : v₀ < 0`
+- `hE : v₀ ^ 2 = E ^ 2 - PhysLibRelativity.GR.VeffNull M L r₀`
+
+### `PhysLibRelativity.GR.RayFate.absorbed_super`
+
+**From the start data alone, above the critical impact parameter**: every start with `0 < r₀ < 3M` and
+`v₀² = E² − V(r₀)`, ingoing or outgoing, has a ray, and that ray passes the horizon and ends at `r = 0`.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.absorbed_super {M L E r₀ v₀ : ℝ} (hM : 0 < M)
+  (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2) (hr : 0 < r₀) (hr3 : r₀ < 3 * M)
+  (hE : v₀ ^ 2 = E ^ 2 - PhysLibRelativity.GR.VeffNull M L r₀) :
+  ∃ r v T,
+    PhysLibRelativity.GR.RayFate.MaximalRay M L E r v T ∧
+      r 0 = r₀ ∧
+        v 0 = v₀ ∧
+          (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * M) ∧ Filter.Tendsto r (nhdsWithin T (Set.Iio T)) (nhds 0)
+```
+
+Hypotheses:
+
+- `hM : 0 < M`
+- `hb : 27 * M ^ 2 * E ^ 2 < L ^ 2`
+- `hr : 0 < r₀`
+- `hr3 : r₀ < 3 * M`
+- `hE : v₀ ^ 2 = E ^ 2 - PhysLibRelativity.GR.VeffNull M L r₀`
+
+### `PhysLibRelativity.GR.RayFate.example_sub`
+
+A start in numbers for `absorbed_sub`: `M = 1`, `L = 9`, `E = 7/4`, so `b = 36/7 ≈ 5.14`, just below
+`3√3 ≈ 5.20`. From `r = 6`, outside the photon sphere, the ray moves in at `ṙ = −5/4` and falls in.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.example_sub :
+  ∃ r v T,
+    PhysLibRelativity.GR.RayFate.MaximalRay 1 9 (7 / 4) r v T ∧
+      r 0 = 6 ∧
+        v 0 = -(5 / 4) ∧
+          (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * 1) ∧ Filter.Tendsto r (nhdsWithin T (Set.Iio T)) (nhds 0)
+```
+
+### `PhysLibRelativity.GR.RayFate.example_super`
+
+A start in numbers for `absorbed_super`: `M = 1`, `L = 25`, `E = 9/2`, so `b = 50/9 ≈ 5.56`, above
+`3√3 ≈ 5.20`. From `r = 5/2`, between the horizon and the photon sphere, the ray first moves out at `ṙ = 1/2`,
+turns back below `r = 3` and falls in.
+
+```lean
+theorem PhysLibRelativity.GR.RayFate.example_super :
+  ∃ r v T,
+    PhysLibRelativity.GR.RayFate.MaximalRay 1 25 (9 / 2) r v T ∧
+      r 0 = 5 / 2 ∧
+        v 0 = 1 / 2 ∧
+          (∃ l, 0 ≤ l ∧ l < T ∧ r l ≤ 2 * 1) ∧ Filter.Tendsto r (nhdsWithin T (Set.Iio T)) (nhds 0)
+```
+
+### Rays that last for ever
 
 ### `PhysLibRelativity.GR.RayFate.Ray.contR`
 
@@ -125,15 +360,14 @@ Hypotheses:
 - `hb : L ^ 2 < 27 * M ^ 2 * E ^ 2`
 - `h0 : 0 < v 0`
 
-### `PhysLibRelativity.GR.RayFate.Ray.absorbed_of_sub`
+### `PhysLibRelativity.GR.RayFate.Ray.false_of_sub`
 
-**Applies to no ray, so this is not a result about absorption**: an ingoing ray below the critical impact
-parameter would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every `l ≥ 0`.
+**No ingoing ray below the critical impact parameter lasts for ever**: it reaches `r = 0` first.
 
 ```lean
-theorem PhysLibRelativity.GR.RayFate.Ray.absorbed_of_sub {M L E : ℝ} {r v : ℝ → ℝ}
+theorem PhysLibRelativity.GR.RayFate.Ray.false_of_sub {M L E : ℝ} {r v : ℝ → ℝ}
   (h : PhysLibRelativity.GR.RayFate.Ray M L E r v) (hM : 0 < M) (hb : L ^ 2 < 27 * M ^ 2 * E ^ 2)
-  (h0 : v 0 < 0) : ∃ l, 0 ≤ l ∧ r l ≤ 2 * M
+  (h0 : v 0 < 0) : False
 ```
 
 Hypotheses:
@@ -143,15 +377,15 @@ Hypotheses:
 - `hb : L ^ 2 < 27 * M ^ 2 * E ^ 2`
 - `h0 : v 0 < 0`
 
-### `PhysLibRelativity.GR.RayFate.Ray.stays_inside`
+### `PhysLibRelativity.GR.RayFate.Ray.false_of_super`
 
-**Applies to no ray** (see `absorbed_of_super`, which has the same hypotheses). It says that above the
-critical impact parameter a ray that starts inside the photon sphere stays below `3m`.
+**No ray above the critical impact parameter that starts inside the photon sphere lasts for ever**: it
+reaches `r = 0` first.
 
 ```lean
-theorem PhysLibRelativity.GR.RayFate.Ray.stays_inside {M L E : ℝ} {r v : ℝ → ℝ}
+theorem PhysLibRelativity.GR.RayFate.Ray.false_of_super {M L E : ℝ} {r v : ℝ → ℝ}
   (h : PhysLibRelativity.GR.RayFate.Ray M L E r v) (hM : 0 < M) (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2)
-  (hr : r 0 < 3 * M) {l : ℝ} (hl : 0 ≤ l) : r l < 3 * M
+  (hr : r 0 < 3 * M) : False
 ```
 
 Hypotheses:
@@ -160,7 +394,6 @@ Hypotheses:
 - `hM : 0 < M`
 - `hb : 27 * M ^ 2 * E ^ 2 < L ^ 2`
 - `hr : r 0 < 3 * M`
-- `hl : 0 ≤ l`
 
 ### `PhysLibRelativity.GR.RayFate.Ray.stays_outside`
 
@@ -179,25 +412,6 @@ Hypotheses:
 - `hb : 27 * M ^ 2 * E ^ 2 < L ^ 2`
 - `hr : 3 * M < r 0`
 - `hl : 0 ≤ l`
-
-### `PhysLibRelativity.GR.RayFate.Ray.absorbed_of_super`
-
-**Applies to no ray, so this is not a result about absorption**: above the critical impact parameter a ray
-that starts inside the photon sphere would reach `r = 0` at a finite `l`, and `Ray` asks for `r > 0` at every
-`l ≥ 0`.
-
-```lean
-theorem PhysLibRelativity.GR.RayFate.Ray.absorbed_of_super {M L E : ℝ} {r v : ℝ → ℝ}
-  (h : PhysLibRelativity.GR.RayFate.Ray M L E r v) (hM : 0 < M) (hb : 27 * M ^ 2 * E ^ 2 < L ^ 2)
-  (hr : r 0 < 3 * M) : ∃ l, 0 ≤ l ∧ r l ≤ 2 * M
-```
-
-Hypotheses:
-
-- `h : PhysLibRelativity.GR.RayFate.Ray M L E r v`
-- `hM : 0 < M`
-- `hb : 27 * M ^ 2 * E ^ 2 < L ^ 2`
-- `hr : r 0 < 3 * M`
 
 ### `PhysLibRelativity.GR.RayFate.Ray.escapes_of_super`
 
