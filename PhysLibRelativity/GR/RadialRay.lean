@@ -104,7 +104,7 @@ lemma cutForce_lipschitz (M L : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ K : ℝ≥0
       (fun x hx => (hasDerivAt_force M L (hε.trans_le hx)).hasDerivWithinAt) (fun y hy => ?_)
     have hy : ε ≤ y := hy
     have hy0 : 0 < y := hε.trans_le hy
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.norm_eq_abs, Real.coe_toNNReal K hK]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs, Real.coe_toNNReal K hK]
     have h2 : L ^ 2 * (12 * M - 3 * y) / y ^ 5 = L ^ 2 * (12 * M / y ^ 5 - 3 / y ^ 4) := by field_simp
     rw [h2, abs_mul, abs_of_nonneg (sq_nonneg L)]
     refine mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add ?_ ?_)) (sq_nonneg L)
