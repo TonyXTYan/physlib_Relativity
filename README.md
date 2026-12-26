@@ -13,7 +13,7 @@ tensor; this library adds results Physlib does not have yet.
 statement and its hypotheses. AI agents: start at [docs/README.md](docs/README.md), the same reference as
 plain text.
 
-Units `c = 1` (and `G = 1` in GR). Signature `(+, −, …, −)` as in Physlib.
+Units `c = 1` (and `G = 1` in GR), except for the plane waves below, which keep `c` explicit. Signature `(+, −, …, −)` as in Physlib.
 
 ## Contents
 
