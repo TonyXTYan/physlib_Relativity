@@ -78,6 +78,8 @@ exercise the implementation, including an accelerating receiver. These Lean
 results prove mathematical statements, not floating-point correctness or game
 scheduling behaviour.
 
+Notes for agents who change this library: [AGENTS.md](AGENTS.md). Settled decisions: `.ai/memory/results/`.
+
 ## Licence
 
 Released under the Apache License 2.0, the same licence as Physlib; see [LICENSE](LICENSE).
