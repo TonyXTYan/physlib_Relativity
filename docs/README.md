@@ -1,8 +1,8 @@
 # PhysLibRelativity: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-134 theorems and 17 definitions (with structures and instances) in
-10 files.
+148 theorems and 21 definitions (with structures and instances) in
+13 files.
 
 **How to find something**
 
@@ -35,11 +35,13 @@ they are out of date.
 
 `GR/`
 
+- [Local light cones and coordinate observers](PhysLibRelativity/GR/LocalLight.md): `PhysLibRelativity.GR.LocalLight`, 4 theorems, 1 definition
 - [Link to Physlib's Schwarzschild metric](PhysLibRelativity/GR/PhyslibSchwarzschild.md): `PhysLibRelativity.GR.PhyslibSchwarzschild`, 7 theorems, 0 definitions
 - [Light rays on a finite stretch of affine parameter](PhysLibRelativity/GR/RadialRay.md): `PhysLibRelativity.GR.RadialRay`, 18 theorems, 3 definitions
 - [Where a light ray in the Schwarzschild exterior ends up](PhysLibRelativity/GR/RayFate.md): `PhysLibRelativity.GR.RayFate`, 23 theorems, 1 definition
 - [Orbits in the Schwarzschild exterior: photon sphere and ISCO](PhysLibRelativity/GR/SchwarzschildOrbits.md): `PhysLibRelativity.GR.SchwarzschildOrbits`, 18 theorems, 5 definitions
 - [Radial light rays in the Schwarzschild exterior](PhysLibRelativity/GR/SchwarzschildRadialNull.md): `PhysLibRelativity.GR.SchwarzschildRadialNull`, 11 theorems, 3 definitions
+- [First-order Shapiro delay for moving endpoints](PhysLibRelativity/GR/ShapiroDelay.md): `PhysLibRelativity.GR.ShapiroDelay`, 2 theorems, 1 definition
 
 - [SR](PhysLibRelativity/SR.md): `PhysLibRelativity.SR`, 2 theorems, 0 definitions
 
@@ -48,4 +50,5 @@ they are out of date.
 - [Aberration of light and the Doppler shift in any direction](PhysLibRelativity/SR/Aberration.md): `PhysLibRelativity.SR.Aberration`, 8 theorems, 0 definitions
 - [Hyperbolic motion and the Rindler horizon](PhysLibRelativity/SR/HyperbolicMotion.md): `PhysLibRelativity.SR.HyperbolicMotion`, 14 theorems, 4 definitions
 - [Special-relativistic kinematics from Physlib's axis boosts](PhysLibRelativity/SR/Kinematics.md): `PhysLibRelativity.SR.Kinematics`, 22 theorems, 1 definition
+- [Retarded time for a bounded source](PhysLibRelativity/SR/RetardedTime.md): `PhysLibRelativity.SR.RetardedTime`, 8 theorems, 2 definitions
 - [Non-collinear boosts: the Thomas–Wigner effect](PhysLibRelativity/SR/ThomasWigner.md): `PhysLibRelativity.SR.ThomasWigner`, 11 theorems, 0 definitions
