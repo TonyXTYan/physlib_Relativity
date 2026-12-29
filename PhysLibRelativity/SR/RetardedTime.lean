@@ -49,6 +49,63 @@ theorem arrival_strictMono (hx : Subluminal x) (p : E) :
   change s + dist (x s) p < t + dist (x t) p
   linarith [hx s t h, dist_triangle (x s) (x t) p]
 
+/-- In light-travel units a bound on displacement gives both bounds on the
+change in arrival time. Only this pair of events needs to satisfy the bound. -/
+theorem arrival_dist_bounds {s t β : ℝ}
+    (h : dist (x s) (x t) ≤ β * |s - t|) (p : E) :
+    (1 - β) * |s - t| ≤ |s + dist (x s) p - (t + dist (x t) p)| ∧
+    |s + dist (x s) p - (t + dist (x t) p)| ≤ (1 + β) * |s - t| := by
+  have hd := abs_le.mp ((abs_dist_sub_le _ _ p).trans h)
+  constructor
+  · have ha := le_abs_self (s + dist (x s) p - (t + dist (x t) p))
+    have hb := neg_le_abs (s + dist (x s) p - (t + dist (x t) p))
+    rcases le_total t s with hst | hst
+    · rw [abs_of_nonneg (sub_nonneg.mpr hst)] at hd ⊢
+      linarith
+    · rw [abs_of_nonpos (sub_nonpos.mpr hst)] at hd ⊢
+      linarith
+  · rw [abs_le]
+    constructor <;> linarith [le_abs_self (s - t), neg_le_abs (s - t)]
+
+/-- If the reported arrival residual `r` is accurate to `δ`, an emission time
+estimate `s` differs from a solution `t` by at most `(|r| + δ) / (1 - β)`.
+This requires a quantitative speed bound below one. No estimate of `δ`
+for a particular measurement or computation is assumed implicitly. -/
+theorem emission_error {s t β T r δ : ℝ} {p : E} (hβ : β < 1)
+    (h : dist (x s) (x t) ≤ β * |s - t|) (ht : t + dist (x t) p = T)
+    (hr : |s + dist (x s) p - T - r| ≤ δ) :
+    |s - t| ≤ (|r| + δ) / (1 - β) := by
+  have hb := (arrival_dist_bounds h p).1
+  rw [ht] at hb
+  rw [le_div_iff₀ (sub_pos.mpr hβ), mul_comm]
+  exact hb.trans (abs_le.mpr (by
+    constructor <;> linarith [abs_le.mp hr, le_abs_self r, neg_le_abs r]))
+
+/-- The error budget may be split between estimated positions of the source and
+receiver, the reception time and the residual computed from those estimates.
+The candidate emission time `s` is fixed throughout. The four allowances must
+be supplied in light-travel units. -/
+theorem emission_error_of_estimates {s t β T U r δ εₓ εₚ εₜ : ℝ} {p z q : E}
+    (hβ : β < 1) (h : dist (x s) (x t) ≤ β * |s - t|) (ht : t + dist (x t) p = T)
+    (hz : dist (x s) z ≤ εₓ) (hq : dist p q ≤ εₚ) (hu : |T - U| ≤ εₜ)
+    (hr : |s + dist z q - U - r| ≤ δ) :
+    |s - t| ≤ (|r| + (εₓ + εₚ + εₜ + δ)) / (1 - β) := by
+  apply emission_error hβ h ht
+  rw [abs_le]
+  constructor <;> linarith [abs_le.mp hu, abs_le.mp hr, dist_triangle4_left (x s) p z q,
+    dist_triangle4_right (x s) p z q]
+
+/-- The lower factor is attained by moving directly towards the receiver.
+The source is at `β` at time zero and reaches the origin at time one. -/
+theorem arrival_lower_sharp {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1) :
+    ∃ y : ℝ → ℝ, (∀ s t, dist (y s) (y t) ≤ β * |s - t|) ∧
+      |1 + dist (y 1) 0 - (0 + dist (y 0) 0)| = 1 - β := by
+  refine ⟨fun t => β * (1 - t), ?_, ?_⟩
+  · intro s t
+    rw [Real.dist_eq, ← mul_sub, sub_sub_sub_cancel_left, abs_mul, abs_of_nonneg h₀,
+      abs_sub_comm t s]
+  · simpa [Real.dist_eq, abs_of_nonneg h₀] using abs_of_pos (sub_pos.mpr h₁)
+
 variable (hx : Subluminal x) (hb : ∀ t, dist (x t) c ≤ R)
 
 include hx hb in
@@ -74,6 +131,15 @@ noncomputable def emission (p : E) (T : ℝ) : ℝ :=
 theorem emission_spec (p : E) (T : ℝ) :
     emission hx hb p T + dist (x (emission hx hb p T)) p = T :=
   (existsUnique hx hb p T).exists.choose_spec
+
+/-- A uniform speed bound controls how much the emission time can change
+when the reception time is perturbed, even at a turn of the source. -/
+theorem emission_dist_le {β : ℝ} (hβ : β < 1)
+    (hv : ∀ s t, dist (x s) (x t) ≤ β * |s - t|) (p : E) (S T : ℝ) :
+    |emission hx hb p S - emission hx hb p T| ≤ |S - T| / (1 - β) := by
+  rw [le_div_iff₀ (sub_pos.mpr hβ), mul_comm]
+  have h := (arrival_dist_bounds (hv (emission hx hb p S) (emission hx hb p T)) p).1
+  rwa [emission_spec, emission_spec] at h
 
 /-- Replacing the source by the centre of its enclosing ball changes the retarded time
 by at most the radius. A stationary source on the boundary can attain equality. -/
