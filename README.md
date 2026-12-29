@@ -13,14 +13,16 @@ tensor; this library adds results Physlib does not have yet.
 statement and its hypotheses. AI agents: start at [docs/README.md](docs/README.md), the same reference as
 plain text.
 
-Units `c = 1` (and `G = 1` in GR). Signature `(+, −, …, −)` as in Physlib.
+Units `c = 1` (and `G = 1` in GR). The Lorentz boosts use Physlib's
+`(+, −, …, −)` signature. The local light cone and Schwarzschild metric
+use `(−, +, …, +)`.
 
 ## Contents
 
 | Result | Lean | Status |
 |---|---|---|
 | Discrete causal gap bound for light reception by a receiver moving no faster than light (SRKit early rejection) | `SR.coordinateGapBound`, `SR.notReachedOfTooLittleAdvance` | proved (`Nat`) |
-| Unique retarded time at a fixed receiver, with a sharp error bound of one source radius when using the centre of the enclosing ball. A periodic trajectory gives periodic light travel time. | `SR.RetardedTime.existsUnique`, `emission_bound`, `emission_bound_sharp`, `delay_periodic` | proved for a bounded trajectory on the whole real line, with distance travelled between positions strictly less than the elapsed time for every pair of distinct events. Travel time is metric distance. |
+| Unique retarded time at a fixed receiver, with a sharp error bound of one source radius when using the centre of the enclosing ball. A periodic trajectory gives periodic light travel time. | `SR.RetardedTime.existsUnique`, `emission_bound`, `emission_bound_sharp`, `delay_periodic` | proved for a bounded trajectory on the whole real line with endpoint distance strictly less than elapsed time for every pair of distinct events. Travel time is metric distance. |
 | Unit-energy future light directions give extreme radial rates v ± ‖p‖ with product −gʳʳ. For inward orientation in Kerr, every rate is negative iff Δ < 0 and the greatest is zero iff Δ = 0. | `GR.LocalLight.extrema`, `extrema_product`, `kerr_inward` | proved in a local orthonormal frame with dr = (v,p) and a nontrivial spatial inner product space. Kerr assumes v < 0 and gʳʳ = Δ/Σ with Σ > 0. No global escape claim. |
 | Speed of a fixed-coordinate observer relative to the slice normal, β² = 1 − gₜₜ gᵗᵗ < 1 | `GR.LocalLight.coordinate_speed` | proved for positive lapse α, shift s, gₜₜ = −α² + ‖s‖² < 0 and gᵗᵗ = −1/α², using local velocity s/α |
 | Rate of the first-order Shapiro delay for moving endpoints and a Gram determinant expression for its denominator | `GR.hasDerivAt_shapiroDelay`, `GR.shapiro_denominator` | assumes the one-way logarithmic delay and differentiable radius sum S and separation L with 0 ≤ L < S. The determinant formula requires a nonzero divisor. |

@@ -2,7 +2,9 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Analysis.InnerProductSpace.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -20,6 +22,8 @@ inputs. The results describe local directions, without following geodesics.
 
 G = c = 1. Use the inverse metric for the squared norm of a covector.
 -/
+
+@[expose] public section
 
 namespace PhysLibRelativity.GR.LocalLight
 

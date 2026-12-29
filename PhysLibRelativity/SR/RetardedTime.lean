@@ -2,10 +2,12 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Algebra.Ring.Periodic
+module
+
+public import Mathlib.Algebra.Ring.Periodic
+public import Mathlib.Topology.Algebra.Ring.Real
+public import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Tactic.Linarith
-import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -16,6 +18,8 @@ In units with `c = 1`, a signal emitted at time `t` arrives at the fixed receive
 is needed. Strictly timelike separation of every pair of source events implies continuity
 and uniqueness. Confinement to a ball ensures existence for every reception time.
 -/
+
+@[expose] public section
 
 namespace PhysLibRelativity.SR.RetardedTime
 
@@ -66,6 +70,7 @@ theorem existsUnique (p : E) (T : ℝ) :
 noncomputable def emission (p : E) (T : ℝ) : ℝ :=
   (existsUnique hx hb p T).exists.choose
 
+/-- Emission time plus the light travel time equals the reception time. -/
 theorem emission_spec (p : E) (T : ℝ) :
     emission hx hb p T + dist (x (emission hx hb p T)) p = T :=
   (existsUnique hx hb p T).exists.choose_spec

@@ -2,8 +2,10 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.InnerProductSpace.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -17,6 +19,8 @@ the distance between the endpoints. Differentiate with respect to a common
 parameter. This does not derive the delay from the field equations or extend
 the approximation to rays through the mass.
 -/
+
+@[expose] public section
 
 namespace PhysLibRelativity.GR
 
@@ -41,9 +45,11 @@ theorem hasDerivAt_shapiroDelay (M : ℝ) {S L : ℝ → ℝ} {s l t : ℝ}
   ring
 
 /-- The denominator S² − L² expressed using the Gram determinant of the
-two position vectors. This form avoids subtracting the nearly equal
-squares of S and L near opposition. The nonzero denominator excludes
-parallel vectors pointing the same way and endpoints at the origin. -/
+two position vectors. Near opposition, evaluating the Gram determinant
+by subtraction can still lose precision. In three dimensions the squared
+area can instead be evaluated as ‖x × y‖². The nonzero divisor excludes
+parallel vectors pointing the same way and endpoints at the origin.
+At exact opposition this identity still holds, but the logarithm is singular. -/
 theorem shapiro_denominator {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (x y : E) (h : ‖x‖ * ‖y‖ - ⟪x, y⟫_ℝ ≠ 0) :
     (‖x‖ + ‖y‖)^2 - ‖x - y‖^2 =
