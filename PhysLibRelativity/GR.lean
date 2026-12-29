@@ -5,6 +5,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 /-!
 GR reference modules.
 
+* `PhysLibRelativity.GR.LocalLight` gives the extreme radial rates on the local
+  light cone, their Kerr specialisation and the speed of a coordinate observer.
+
+* `PhysLibRelativity.GR.ShapiroDelay` differentiates the first-order one-way delay
+  for moving endpoints.
+
 * `PhysLibRelativity.GR.SchwarzschildRadialNull` : coordinate travel time of outgoing radial
   light rays in the Schwarzschild exterior, its flat limit, its divergence at the horizon, and
   the static-observer redshift ratio.
