@@ -98,6 +98,70 @@ PhysLibRelativity.SR.sin_aberration	theorem	docs/PhysLibRelativity/SR/Aberration
 PhysLibRelativity.SR.abs_aberration_le	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	The aberrated direction cosine is a cosine.
 PhysLibRelativity.SR.aberration_halfAngle	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	**Half-angle form of aberration:** `tan²(θ'/2) = ((1 + β)/(1 − β)) tan²(θ/2)`, with `tan²(θ/2) = (1 − cos θ)/(1 + cos θ)`.
 PhysLibRelativity.SR.headlight	theorem	docs/PhysLibRelativity/SR/Aberration.md	PhysLibRelativity/SR/Aberration.lean	**Headlight effect.** A ray at right angles to the boost axis in the original frame (`kⁱ = 0`) has direction cosine `−β` in the boosted frame: it is tilted towards `−i`, the direction in which the original frame moves as seen from the boosted one.
+PhysLibRelativity.SR.Bell.station	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	The station budget in the nth trial, for nominal axial coordinate x.
+PhysLibRelativity.SR.Bell.station_budget	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	The lab time budget and minimum station separation with both errors included.
+PhysLibRelativity.SR.Bell.Timing	structure	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Actual deviations and durations on one arm of one trial.
+PhysLibRelativity.SR.Bell.Timing.notify	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Notification after propagation along the station axis.
+PhysLibRelativity.SR.Bell.Timing.choice	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Earliest disclosure of the setting on this arm.
+PhysLibRelativity.SR.Bell.Timing.outcome	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Finalised local outcome, including a deadline for a missed detection.
+PhysLibRelativity.SR.Bell.Timing.covered	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	This arm stays inside the prescribed station region.
+PhysLibRelativity.SR.Bell.Timing.early	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	At both stations the notification arrives by 213, at least 32 time units before the earliest possible disclosure of the setting.
+PhysLibRelativity.SR.Bell.Timing.causal	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Both the notification path and the two subsequent local steps respect the future light cone.
+PhysLibRelativity.SR.Bell.Timing.finishes	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	All results are final before the next herald, even on later trials whose settings and calibration differ from the current ones.
+PhysLibRelativity.SR.Bell.scheduledTrial	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	The two clocks and both station calibrations may vary independently.
+PhysLibRelativity.SR.Bell.schedule	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	An event-ready schedule for any two sequences of allowed errors.
+PhysLibRelativity.SR.Bell.nominal	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	A timing instance with a 20-unit switch followed by 30 units of readout.
+PhysLibRelativity.SR.Bell.demo	def	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Two identical stations, with the same nominal timing on each trial.
+PhysLibRelativity.SR.Bell.demo_herald	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	The herald starts each 1000-unit period.
+PhysLibRelativity.SR.Bell.demo_notifyA	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	The light pulse reaches Alice 200 time units after the herald.
+PhysLibRelativity.SR.Bell.demo_notifyB	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	The light pulse reaches Bob 200 time units after the herald.
+PhysLibRelativity.SR.Bell.demo_chooseA	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Alice's nominal choice time.
+PhysLibRelativity.SR.Bell.demo_chooseB	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Bob's nominal choice time.
+PhysLibRelativity.SR.Bell.demo_outA	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Alice's nominal output time.
+PhysLibRelativity.SR.Bell.demo_outB	theorem	docs/PhysLibRelativity/SR/BellLocality.md	PhysLibRelativity/SR/BellLocality.lean	Bob's nominal output time.
+PhysLibRelativity.SR.Bell.Event	abbrev	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	An event in Minkowski spacetime with three spatial dimensions.
+PhysLibRelativity.SR.Bell.time	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Laboratory time in units with c = 1.
+PhysLibRelativity.SR.Bell.axial	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Projection of the spatial position onto the station axis.
+PhysLibRelativity.SR.Bell.onAxis	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	An event on the station axis, at time t and position x.
+PhysLibRelativity.SR.Bell.time_onAxis	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Time coordinate of a collinear event.
+PhysLibRelativity.SR.Bell.axial_onAxis	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Position coordinate of a collinear event.
+PhysLibRelativity.SR.Bell.unrelated_of_axial	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	The projected distance already suffices for spacelike separation.
+PhysLibRelativity.SR.Bell.unrelated_onAxis_iff	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	For collinear events the projected test is exact.
+PhysLibRelativity.SR.Bell.Before	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	A laboratory time ordering with a causal path from p to q.
+PhysLibRelativity.SR.Bell.before_onAxis	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	A signal travelling between the indicated positions at speed at most one can connect these events in the stipulated order.
+PhysLibRelativity.SR.Bell.frame	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Express an event in a Lorentz frame with a translated origin.
+PhysLibRelativity.SR.Bell.unrelated_in_frame	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	The spacelike condition survives every change of inertial frame, including arbitrary translations.
+PhysLibRelativity.SR.Bell.no_causal_path	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	No future-directed lightlike or timelike path joins spacelike events.
+PhysLibRelativity.SR.Bell.Station	structure	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Laboratory budget from setting generation through irreversible readout.
+PhysLibRelativity.SR.Bell.Station.earliest	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Earliest possible choice.
+PhysLibRelativity.SR.Bell.Station.latest	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Latest possible output.
+PhysLibRelativity.SR.Bell.Station.ordered	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	The envelope is a nonempty time interval.
+PhysLibRelativity.SR.Bell.Station.Contains	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Space and time constraints on any event during this measurement.
+PhysLibRelativity.SR.Bell.Station.Covers	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	The setting choice and output obey the clock, position and duration bounds.
+PhysLibRelativity.SR.Bell.Station.Covers.endpoints	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Both endpoints lie in the lab envelope.
+PhysLibRelativity.SR.Bell.Station.lag	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Largest possible absolute time difference between the two regions.
+PhysLibRelativity.SR.Bell.Station.gap	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Axial clearance of the two station regions, negative if they overlap.
+PhysLibRelativity.SR.Bell.Station.Margin	def	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Positive slack after allowing for both clocks, both positional errors and the worst switching and readout time on the remote side.
+PhysLibRelativity.SR.Bell.Station.Margin.unrelated	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	Any two events in the respective regions are spacelike separated.
+PhysLibRelativity.SR.Bell.Station.margin_iff	theorem	docs/PhysLibRelativity/SR/BellRegion.md	PhysLibRelativity/SR/BellRegion.lean	**Exact worst-case test.** Spacelike separation holds throughout both envelopes exactly when the lag is strictly smaller than the clearance.
+PhysLibRelativity.SR.Bell.Trial	structure	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	The seven events of one trial in the laboratory frame.
+PhysLibRelativity.SR.Bell.Trial.Ready	def	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Herald, receipt, choice and outcome are causally ordered on both arms.
+PhysLibRelativity.SR.Bell.Trial.Separated	def	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Both station choices are spacelike separated from the opposite output.
+PhysLibRelativity.SR.Bell.Trial.Ready.herald_lt_chooseA	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	The herald precedes Alice's setting generation.
+PhysLibRelativity.SR.Bell.Trial.Ready.herald_lt_chooseB	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	The herald precedes Bob's setting generation.
+PhysLibRelativity.SR.Bell.Trial.Ready.herald_lt_outA	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	The herald precedes Alice's final record.
+PhysLibRelativity.SR.Bell.Trial.Ready.herald_lt_outB	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	The herald precedes Bob's final record.
+PhysLibRelativity.SR.Bell.Trial.separated_of_margin	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Turn worst-case timing and positioning data into the two spacelike separations required for a trial.
+PhysLibRelativity.SR.Bell.Trial.reframe	def	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Apply the same Lorentz transformation and translation to all seven events.
+PhysLibRelativity.SR.Bell.Trial.reframe_separated_iff	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Separation is a frame-independent conclusion.
+PhysLibRelativity.SR.Bell.Trial.Separated.no_influence	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	An influence following a lightlike or timelike future path cannot connect a setting choice to the opposite outcome.
+PhysLibRelativity.SR.Bell.Trial.Separated.remote_independent	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Given potential outputs at a fixed hidden state, assume that varying a remote setting can change an output only along a causal path.
+PhysLibRelativity.SR.Bell.Trial.Separated.local_tables	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	The two response tables reduce to one local setting each under the same causal assumption.
+PhysLibRelativity.SR.Bell.Schedule	structure	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	A sequence of separated event-ready trials without overlapping laboratory windows.
+PhysLibRelativity.SR.Bell.Schedule.herald_strictMono	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Herald times strictly increase with the trial number.
+PhysLibRelativity.SR.Bell.Schedule.herald_injective	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	Each herald time identifies a unique trial index.
+PhysLibRelativity.SR.Bell.Schedule.window	def	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	The closed laboratory interval from emission to the last readout.
+PhysLibRelativity.SR.Bell.Schedule.window_unique	theorem	docs/PhysLibRelativity/SR/BellTrial.md	PhysLibRelativity/SR/BellTrial.lean	A laboratory time inside a trial cannot lie in another trial.
 PhysLibRelativity.SR.hypT	def	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	Coordinate time along the hyperbolic worldline, as a function of proper time.
 PhysLibRelativity.SR.hypX	def	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	Coordinate position along the hyperbolic worldline, as a function of proper time.
 PhysLibRelativity.SR.hypX_sq_sub_hypT_sq	theorem	docs/PhysLibRelativity/SR/HyperbolicMotion.md	PhysLibRelativity/SR/HyperbolicMotion.lean	
