@@ -1,0 +1,87 @@
+/* The two looks of the website, after doc-gen4's own style sheet. docs_site.js sets data-look on <html>.
+   Modern is what doc-gen4 has, with these additions. */
+:root:not([data-theme]) { color-scheme: light dark; } /* without scripts */
+/* Implicit and instance arguments can be hypotheses, so they stay readable. */
+.decl_header:not(:hover) .impl_arg, .constructor:not(:hover) .impl_arg,
+.structure_field_info:not(:hover) .impl_arg { opacity: 80%; }
+header h1 a { color: var(--text-color) !important; }
+main.front { padding: 0 1ex; margin-bottom: 4em; overflow-wrap: break-word; }
+main.front h2 { margin: 2.2rem 0 .6rem; }
+main.front h3 { margin: 1.8rem 0 .4rem; }
+main.front table { border-collapse: collapse; width: 100%; font-size: 92%; margin: 1em 0; }
+main.front th, main.front td { border-top: 1px solid var(--hamburger-border-color); padding: .6em .8em .6em 0;
+  text-align: left; vertical-align: top; }
+main.front th { border-top: 0; }
+main.front td:nth-child(1) { width: 46%; }
+main.front td:nth-child(2) { width: 32%; }
+main.front td:nth-child(2) a { display: inline-block; max-width: 100%; }
+main.front code { overflow-wrap: break-word; }
+main.front td { word-break: break-word; }
+main.front summary { cursor: pointer; }
+main.front .lead { border-left: 4px solid var(--link-color); padding: .2em 0 .2em 1em; }
+main.front nav { all: unset; }
+@media screen and (max-width: 700px) {
+  main.front table, main.front tbody, main.front tr, main.front td { display: block; width: auto !important; }
+  main.front thead { display: none; }
+  main.front td { border-top: 0; padding: .2em 0; }
+  main.front tr { border-top: 1px solid var(--hamburger-border-color); padding: .8em 0; }
+}
+
+/* Academic: the plain page of the hub at physlib_Extensions. Black on white, Times, blue underlined links and thin
+   rules. It has the menu, the search and the statements of Modern. */
+:root[data-look="academic"] {
+  --body-bg: light-dark(#fff, #111); --header-bg: var(--body-bg); --text-color: light-dark(#000, #e4e4e4);
+  --link-color: light-dark(#0000ee, #8ab4f8); --seen: light-dark(#551a8b, #c9a2f2); --soft: light-dark(#444, #b0b0b0);
+  --rule: light-dark(#999, #666); --hover: light-dark(#e8eefc, #26324a); --code-bg: transparent;
+  body, h1, h2, h3, h4, h5, h6, .structure_field_doc, .inductive_ctor_doc { font-family: "Times New Roman", Times, serif; }
+  body { line-height: 1.42; }
+  a:link, a:visited, a:active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:visited { color: var(--seen); }
+  header { border-bottom: 1px solid var(--text-color); }
+  header h1 { font-size: 1.35em; font-weight: bold; }
+  header h1 a { color: var(--text-color) !important; }
+  header .header_filename { color: var(--soft); font-weight: normal; }
+  #search_form input, #search_form button { font-size: 16px; }
+  label[for="nav_toggle"] { background: transparent !important; }
+  #autocomplete_results { border-color: var(--text-color); }
+  #autocomplete_results a:link, #autocomplete_results a:visited { padding: 4px 8px; border: 0; color: inherit;
+    text-decoration: none; }
+  #autocomplete_results .selected .result_link a, #autocomplete_results a:hover { background: var(--hover); }
+  #search_results .result_link, #search_results .result_doc { border-color: var(--rule); }
+  main h1 { font-size: 2rem; line-height: 1.17; margin: .5em 0; }
+  main h2, main.front h2 { font-size: 1.5rem; margin: 1.5em 0 .5em; }
+  main h3, main.front h3 { font-size: 1.2rem; margin: 1.4em 0 .4em; }
+  nav { line-height: 1.3; font-size: 16px; }
+  .nav h3 { font-size: 1.05rem; }
+  /* The menu is a page of its own, in a frame. The rule beside it belongs to the frame. */
+  body > .nav { margin-top: var(--header-height); height: calc(100vh - var(--header-height)); border-right: 1px solid var(--rule); }
+  @media screen and (max-width: 1000px) { body > .nav { border: 0; } }
+  /* Lean text keeps doc-gen4's typeface, which has all of its symbols. */
+  code, .imports li, .decl_header, .attributes, .structure_field_info, .constructor, .instances li,
+  .instances-for-list li, .equation, .structure_ext_ctor { font-size: 84%; }
+  code { padding: 0; }
+  pre { border: 1px solid var(--rule); border-radius: 0; padding: .6em .8em; }
+  pre code { font-size: 84%; }
+  /* A declaration stands under a rule, and its kind is a word, not a colour. */
+  .decl { margin: 26px 0; }
+  .decl > div { border-left: 0; border-top: 1px solid var(--text-color); padding: 6px 0 0; }
+  .mod_doc { padding: 0; }
+  .gh_link::before, .gh_nav_link::before { content: "["; }
+  .gh_link::after, .gh_nav_link::after { content: "]"; }
+  /* No underlines inside Lean text, where they would make < look like ≤. */
+  :is(.decl_header, .structure_field_info, .constructor, .structure_ext_ctor, .equation, .instances, .instances-for-list) a:is(:link, :visited) {
+    color: var(--link-color); text-decoration: none; }
+  :is(.decl_header, .structure_field_info, .constructor, .structure_ext_ctor, .equation, .instances, .instances-for-list) a:hover {
+    text-decoration: underline; }
+  .decl .fn:hover { background: var(--hover) !important; box-shadow: none !important; border-radius: 0 !important; }
+  hr { border: 0; border-top: 1px solid var(--rule); }
+  main.front { padding: 0; }
+  main.front .lead { border-left: 0; padding: 0; }
+  main.front table { font-size: 94%; }
+  main.front th, main.front td { border: 1px solid var(--rule); padding: 4px 8px; }
+  @media screen and (max-width: 1000px) { main, main.front { padding: 0 1ex; } }
+  @media screen and (max-width: 700px) {
+    main.front td { border: 0; padding: .2em 0; }
+    main.front tr { border-top: 1px solid var(--rule); }
+  }
+}
