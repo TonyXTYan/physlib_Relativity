@@ -1,5 +1,8 @@
 import PhysLibRelativity.SR
 import PhysLibRelativity.SR.Kinematics
+import PhysLibRelativity.SR.BellRegion
+import PhysLibRelativity.SR.BellTrial
+import PhysLibRelativity.SR.BellLocality
 import PhysLibRelativity.SR.Aberration
 import PhysLibRelativity.SR.PlaneWave
 import PhysLibRelativity.SR.ThomasWigner

@@ -1,8 +1,8 @@
 # PhysLibRelativity: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-139 theorems and 18 definitions (with structures and instances) in
-11 files.
+174 theorems and 47 definitions (with structures and instances) in
+14 files.
 
 **How to find something**
 
@@ -46,6 +46,9 @@ they are out of date.
 `SR/`
 
 - [Aberration of light and the Doppler shift in any direction](PhysLibRelativity/SR/Aberration.md): `PhysLibRelativity.SR.Aberration`, 8 theorems, 0 definitions
+- [A repeating two-station Bell schedule](PhysLibRelativity/SR/BellLocality.md): `PhysLibRelativity.SR.BellLocality`, 12 theorems, 9 definitions
+- [Bell stations with uncertain positions and times](PhysLibRelativity/SR/BellRegion.md): `PhysLibRelativity.SR.BellRegion`, 11 theorems, 14 definitions
+- [Event-ready trials at two stations](PhysLibRelativity/SR/BellTrial.md): `PhysLibRelativity.SR.BellTrial`, 12 theorems, 6 definitions
 - [Hyperbolic motion and the Rindler horizon](PhysLibRelativity/SR/HyperbolicMotion.md): `PhysLibRelativity.SR.HyperbolicMotion`, 14 theorems, 4 definitions
 - [Special-relativistic kinematics from Physlib's axis boosts](PhysLibRelativity/SR/Kinematics.md): `PhysLibRelativity.SR.Kinematics`, 22 theorems, 1 definition
 - [A plane wave observed from a moving frame](PhysLibRelativity/SR/PlaneWave.md): `PhysLibRelativity.SR.PlaneWave`, 5 theorems, 1 definition
