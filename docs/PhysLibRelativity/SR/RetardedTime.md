@@ -74,8 +74,9 @@ for a particular measurement or computation is assumed implicitly.
 
 ```lean
 theorem PhysLibRelativity.SR.RetardedTime.emission_error.{u_1} {E : Type u_1} [MetricSpace E] {x : ℝ → E}
-  {s t β T r δ : ℝ} {p : E} (hβ : β < 1) (h : dist (x s) (x t) ≤ β * |s - t|)
-  (ht : t + dist (x t) p = T) (hr : |s + dist (x s) p - T - r| ≤ δ) : |s - t| ≤ (|r| + δ) / (1 - β)
+  {s t β T r «δ» : ℝ} {p : E} (hβ : β < 1) (h : dist (x s) (x t) ≤ β * |s - t|)
+  (ht : t + dist (x t) p = T) (hr : |s + dist (x s) p - T - r| ≤ «δ») :
+  |s - t| ≤ (|r| + «δ») / (1 - β)
 ```
 
 Hypotheses:
@@ -83,7 +84,7 @@ Hypotheses:
 - `hβ : β < 1`
 - `h : dist (x s) (x t) ≤ β * |s - t|`
 - `ht : t + dist (x t) p = T`
-- `hr : |s + dist (x s) p - T - r| ≤ δ`
+- `hr : |s + dist (x s) p - T - r| ≤ «δ»`
 
 ### `PhysLibRelativity.SR.RetardedTime.emission_error_of_estimates`
 
@@ -94,10 +95,10 @@ be supplied in light-travel units.
 
 ```lean
 theorem PhysLibRelativity.SR.RetardedTime.emission_error_of_estimates.{u_1} {E : Type u_1} [MetricSpace E]
-  {x : ℝ → E} {s t β T U r δ εₓ εₚ εₜ : ℝ} {p z q : E} (hβ : β < 1)
+  {x : ℝ → E} {s t β T U r «δ» εₓ εₚ εₜ : ℝ} {p z q : E} (hβ : β < 1)
   (h : dist (x s) (x t) ≤ β * |s - t|) (ht : t + dist (x t) p = T) (hz : dist (x s) z ≤ εₓ)
-  (hq : dist p q ≤ εₚ) (hu : |T - U| ≤ εₜ) (hr : |s + dist z q - U - r| ≤ δ) :
-  |s - t| ≤ (|r| + (εₓ + εₚ + εₜ + δ)) / (1 - β)
+  (hq : dist p q ≤ εₚ) (hu : |T - U| ≤ εₜ) (hr : |s + dist z q - U - r| ≤ «δ») :
+  |s - t| ≤ (|r| + (εₓ + εₚ + εₜ + «δ»)) / (1 - β)
 ```
 
 Hypotheses:
@@ -108,7 +109,7 @@ Hypotheses:
 - `hz : dist (x s) z ≤ εₓ`
 - `hq : dist p q ≤ εₚ`
 - `hu : |T - U| ≤ εₜ`
-- `hr : |s + dist z q - U - r| ≤ δ`
+- `hr : |s + dist z q - U - r| ≤ «δ»`
 
 ### `PhysLibRelativity.SR.RetardedTime.arrival_lower_sharp`
 
