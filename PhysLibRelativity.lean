@@ -7,7 +7,10 @@ import PhysLibRelativity.SR.Aberration
 import PhysLibRelativity.SR.PlaneWave
 import PhysLibRelativity.SR.ThomasWigner
 import PhysLibRelativity.SR.HyperbolicMotion
+import PhysLibRelativity.SR.RetardedTime
 import PhysLibRelativity.GR
+import PhysLibRelativity.GR.LocalLight
+import PhysLibRelativity.GR.ShapiroDelay
 import PhysLibRelativity.GR.SchwarzschildRadialNull
 import PhysLibRelativity.GR.SchwarzschildOrbits
 import PhysLibRelativity.GR.RadialRay
