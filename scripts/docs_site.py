@@ -12,6 +12,9 @@ this library alone, and names from elsewhere link to the documentation or the so
 
 The front page is the README, with the names in it linked to their statements.
 
+docs_site.css has the two looks, Academic and Modern, and docs_site.js the menu that chooses between them. LOOK
+is the one that a visitor sees first.
+
 The same file is used in physlib_ColdAtoms, physlib_QuantumMechanics, physlib_QuantumOptics and
 physlib_Relativity.
 """
@@ -20,6 +23,7 @@ import html
 import json
 import pathlib
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -31,34 +35,8 @@ SOURCES = {"Physlib": "Physlib", "PhyslibAlpha": "Physlib", "QuantumInfo": "Phys
 # Libraries with a website like this one.
 SITES = {"PhyslibQuantumMechanics": "https://tonyxtyan.github.io/physlib_QuantumMechanics/"}
 
-STYLE = """
-/* Added by scripts/docs_site.py */
-/* Implicit and instance arguments can be hypotheses, so they stay readable. */
-.decl_header:not(:hover) .impl_arg, .constructor:not(:hover) .impl_arg,
-.structure_field_info:not(:hover) .impl_arg { opacity: 80%; }
-header h1 a { color: var(--text-color) !important; }
-main.front { padding: 0 1ex; margin-bottom: 4em; overflow-wrap: break-word; }
-main.front h2 { margin: 2.2rem 0 .6rem; }
-main.front h3 { margin: 1.8rem 0 .4rem; }
-main.front table { border-collapse: collapse; width: 100%; font-size: 92%; margin: 1em 0; }
-main.front th, main.front td { border-top: 1px solid var(--hamburger-border-color); padding: .6em .8em .6em 0;
-  text-align: left; vertical-align: top; }
-main.front th { border-top: 0; }
-main.front td:nth-child(1) { width: 46%; }
-main.front td:nth-child(2) { width: 32%; }
-main.front td:nth-child(2) a { display: inline-block; max-width: 100%; }
-main.front code { overflow-wrap: break-word; }
-main.front td { word-break: break-word; }
-main.front summary { cursor: pointer; }
-main.front .lead { border-left: 4px solid var(--link-color); padding: .2em 0 .2em 1em; }
-main.front nav { all: unset; }
-@media screen and (max-width: 700px) {
-  main.front table, main.front tbody, main.front tr, main.front td { display: block; width: auto !important; }
-  main.front thead { display: none; }
-  main.front td { border-top: 0; padding: .2em 0; }
-  main.front tr { border-top: 1px solid var(--hamburger-border-color); padding: .8em 0; }
-}
-"""
+HERE = pathlib.Path(__file__).parent
+LOOK = "academic"
 
 
 def run(*cmd):
@@ -144,14 +122,21 @@ class Site:
                 items = "".join(f'<li><a href="{html.escape(self.outside(i))}">{html.escape(i)}</a></li>'
                                 for i in sorted(elsewhere[module]))
                 text = re.sub(r"(<summary>Imports</summary>\s*<ul>)", lambda m: m[1] + items, text, count=1)
+            # before the style sheet, so that no page is drawn in one look and then in the other
+            text = text.replace('<html lang="en">', f'<html lang="en" data-look="{LOOK}">', 1)
+            text = text.replace("<head>", f'<head><script src="{up}view.js"></script>', 1)
             page.write_text(text)
         nav = doc / "navbar.html"
         text = nav.read_text().replace("General documentation", "This site").replace(">index<", ">Overview<")
         text = re.sub(r'<div class="nav_link"><a href="[^"]*(?:tactics|foundational_types)\.html">[^<]*</a></div>',
                       "", text)
+        # view.js has a menu for the colours and the style, in place of doc-gen4's for the colours alone
+        text = re.sub(r'<div id="settings".*?</form>\s*</div>', "", text, flags=re.S)
+        text = re.sub(r'<script [^>]*color-scheme\.js"></script>', "", text)
         nav.write_text(text)
         with open(doc / "style.css", "a") as f:
-            f.write(STYLE)
+            f.write((HERE / "docs_site.css").read_text())
+        shutil.copy(HERE / "docs_site.js", doc / "view.js")
         self.front(doc)
         (doc / "llms.txt").write_text(self.llms())
         (doc / ".nojekyll").touch()
