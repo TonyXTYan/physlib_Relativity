@@ -1,8 +1,8 @@
 # PhysLibRelativity: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-134 theorems and 17 definitions (with structures and instances) in
-10 files.
+139 theorems and 18 definitions (with structures and instances) in
+11 files.
 
 **How to find something**
 
@@ -48,4 +48,5 @@ they are out of date.
 - [Aberration of light and the Doppler shift in any direction](PhysLibRelativity/SR/Aberration.md): `PhysLibRelativity.SR.Aberration`, 8 theorems, 0 definitions
 - [Hyperbolic motion and the Rindler horizon](PhysLibRelativity/SR/HyperbolicMotion.md): `PhysLibRelativity.SR.HyperbolicMotion`, 14 theorems, 4 definitions
 - [Special-relativistic kinematics from Physlib's axis boosts](PhysLibRelativity/SR/Kinematics.md): `PhysLibRelativity.SR.Kinematics`, 22 theorems, 1 definition
+- [A plane wave observed from a moving frame](PhysLibRelativity/SR/PlaneWave.md): `PhysLibRelativity.SR.PlaneWave`, 5 theorems, 1 definition
 - [Non-collinear boosts: the Thomas–Wigner effect](PhysLibRelativity/SR/ThomasWigner.md): `PhysLibRelativity.SR.ThomasWigner`, 11 theorems, 0 definitions
